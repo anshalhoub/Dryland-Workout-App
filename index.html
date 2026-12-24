@@ -51,7 +51,7 @@
       background: var(--panel-2); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 11px;
     }
-    button { cursor: pointer; font-weight: 600; }
+    button { cursor: pointer; font-weight: 600; min-height: 40px; }
     button.primary { background: var(--accent); color: #051018; border: none; }
     button.success { background: var(--accent-2); color: #05180c; border: none; }
     .ex-item {
@@ -66,6 +66,13 @@
       background: #070b10; border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
     }
+    #viewer-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+      background: rgba(11,16,23,.82); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--muted);
+      pointer-events: none;
+    }
+    #fallback-canvas { width: 100%; height: 100%; display: none; }
     .timer-big { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
     nav.bottom {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
@@ -83,7 +90,7 @@
   <header>
     <div>
       <h1>Dryland Ski Prep</h1>
-      <div class="sub">7-Week Plan · 3D Coach & Log</div>
+      <div class="sub">7-Week Plan · 3D Coach &amp; Log</div>
     </div>
     <select id="profile-select" aria-label="Load preset">
       <option value="men">Men (60# / 25#)</option>
@@ -117,7 +124,9 @@
           </div>
         </div>
         <div id="viewer-wrap">
-          <div class="sub" id="viewer-fallback">Loading 3D coach… (timers & logs still work offline)</div>
+          <div id="viewer-badge">Mode: squat</div>
+          <canvas id="fallback-canvas"></canvas>
+          <div class="sub" id="viewer-fallback">Loading 3D coach… (timers &amp; logs still work offline)</div>
         </div>
       </div>
 
@@ -135,7 +144,7 @@
             <input type="checkbox" id="log-done" style="width:18px;height:18px;" /> Mark Session Done
           </label>
           <div class="row">
-            <span class="status-note" id="save-status"></span>
+            <span class="status-note" id="save-status" aria-live="polite"></span>
             <button class="success" id="save-log-btn">Save Log</button>
           </div>
         </div>
@@ -171,7 +180,7 @@
         </div>
         <div class="row" style="justify-content:space-between; margin-top:14px;">
           <div>
-            <div class="timer-big" id="timer-display">01:00</div>
+            <div class="timer-big" id="timer-display" aria-live="polite">01:00</div>
             <div class="sub" id="timer-round-label">Round 1 / 20</div>
           </div>
           <div class="row">
@@ -179,19 +188,24 @@
             <button id="timer-reset-btn">Reset</button>
           </div>
         </div>
+        <div class="row" style="margin-top:12px;">
+          <input type="number" id="tjt-test-reps" min="0" placeholder="2-min TJT reps" style="max-width:160px;" />
+          <button class="pill" id="apply-tjt-btn">Save 120s Reps to Log</button>
+          <span class="status-note" id="timer-status" aria-live="polite"></span>
+        </div>
       </div>
     </section>
 
     <section id="tab-moves" class="grid hidden">
       <div class="card">
-        <div class="ex-title">Key Moves & Counting Rules</div>
+        <div class="ex-title">Key Moves &amp; Counting Rules</div>
         <div id="key-moves-list"></div>
       </div>
     </section>
 
     <section id="tab-data" class="grid hidden">
       <div class="card">
-        <div class="ex-title">Progress & Backup</div>
+        <div class="ex-title">Progress &amp; Backup</div>
         <div class="sub" id="completion-stats" style="margin:6px 0 12px;"></div>
         <div class="row">
           <button id="export-json-btn">Export JSON</button>
@@ -199,6 +213,7 @@
           <button id="import-btn">Import JSON</button>
           <input type="file" id="import-file" accept=".json" class="hidden" />
         </div>
+        <div class="status-note" id="backup-status" style="margin-top:10px;" aria-live="polite"></div>
       </div>
     </section>
   </main>
@@ -235,16 +250,37 @@
     ];
 
     const STORAGE_KEY = 'dryland_ski_prep_v2';
-    const defaultState = { profile: 'men', tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
+    const defaultState = { schemaVersion: 2, profile: 'men', animPaused: false, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
     let state = loadState();
+
+    function cloneDefaultState() {
+      return {
+        schemaVersion: 2,
+        profile: 'men',
+        animPaused: false,
+        tjt: { s1: 50, s16: '', s31: '' },
+        logs: {}
+      };
+    }
 
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return raw ? { ...defaultState, ...raw, tjt: { ...defaultState.tjt, ...(raw.tjt || {}) }, logs: raw.logs || {} } : structuredClone(defaultState);
-      } catch { return structuredClone(defaultState); }
+        if (!raw) return cloneDefaultState();
+        return {
+          ...cloneDefaultState(),
+          ...raw,
+          animPaused: Boolean(raw.animPaused),
+          tjt: { ...defaultState.tjt, ...(raw.tjt || {}) },
+          logs: raw.logs && typeof raw.logs === 'object' ? raw.logs : {}
+        };
+      } catch {
+        return cloneDefaultState();
+      }
     }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, schemaVersion: 2 }));
+    }
 
     function fmtLoad(str) {
       const isWomen = state.profile === 'women';
@@ -338,12 +374,47 @@
 
     // --- 3D VIEWER WITH SAFE FALLBACK ---
     const wrap = document.getElementById('viewer-wrap');
-    let currentAnim = 'squat', animPaused = false, resetCameraFn = () => {};
+    const badge = document.getElementById('viewer-badge');
+    const fallbackEl = document.getElementById('viewer-fallback');
+    const fallbackCanvas = document.getElementById('fallback-canvas');
+    let currentAnim = 'squat', animPaused = Boolean(state.animPaused), resetCameraFn = () => {}, clockT = 0;
+
+    function updateViewerBadge() {
+      badge.textContent = `Mode: ${currentAnim}${animPaused ? ' (paused)' : ''}`;
+    }
+
+    function startFallback2D() {
+      fallbackEl.textContent = '3D WebGL unavailable — showing 2D motion fallback (timers & logs still work offline).';
+      fallbackCanvas.style.display = 'block';
+      const ctx = fallbackCanvas.getContext('2d');
+      function resize() {
+        fallbackCanvas.width = wrap.clientWidth;
+        fallbackCanvas.height = wrap.clientHeight;
+      }
+      resize();
+      new ResizeObserver(resize).observe(wrap);
+      (function draw2D() {
+        requestAnimationFrame(draw2D);
+        if (!animPaused) clockT += 0.04;
+        const w = fallbackCanvas.width, h = fallbackCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#273549';
+        ctx.beginPath(); ctx.moveTo(24, h - 42); ctx.lineTo(w - 24, h - 42); ctx.stroke();
+        const wave = Math.sin(clockT * 2.2);
+        const offset = currentAnim === 'boxJump' ? Math.max(0, wave) * -36 : wave * 20;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(w / 2 + offset * 0.4, h / 2 + offset * 0.5, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#eef3f8';
+        ctx.font = '600 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Pattern: ${currentAnim}`, w / 2, h - 16);
+      })();
+    }
 
     try {
       const THREE = await import('https://unpkg.com/three@0.169.0/build/three.module.js');
       const { OrbitControls } = await import('https://unpkg.com/three@0.169.0/examples/jsm/controls/OrbitControls.js');
-      document.getElementById('viewer-fallback').remove();
+      fallbackEl.remove();
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x070b10);
@@ -402,7 +473,6 @@
         renderer.setSize(wrap.clientWidth, wrap.clientHeight);
       }).observe(wrap);
 
-      let clockT = 0;
       (function loop() {
         requestAnimationFrame(loop);
         if (!animPaused) {
@@ -441,7 +511,7 @@
         renderer.render(scene, camera);
       })();
     } catch {
-      document.getElementById('viewer-fallback').textContent = '3D unavailable offline — workout & timers still work.';
+      startFallback2D();
     }
 
     // --- AUDIO BEEP ---
@@ -481,7 +551,7 @@
         opt.textContent = sess.label + (state.logs[sess.key]?.done ? ' ✓' : '');
         sessionSelect.appendChild(opt);
       });
-      sessionSelect.value = prev;
+      sessionSelect.value = Math.min(Number(prev), sessions.length - 1);
       renderWorkout();
     }
 
@@ -502,12 +572,14 @@
         div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><button class="pill">3D</button>`;
         div.querySelector('button').onclick = () => {
           currentAnim = anim;
+          updateViewerBadge();
           document.getElementById('active-ex-name').textContent = block;
           document.getElementById('active-ex-cue').textContent = formatted;
         };
         list.appendChild(div);
         if (i === 0) {
           currentAnim = anim;
+          updateViewerBadge();
           document.getElementById('active-ex-name').textContent = block;
           document.getElementById('active-ex-cue').textContent = formatted;
         }
@@ -545,9 +617,15 @@
     weekSelect.onchange = renderSessionSelect;
     sessionSelect.onchange = renderWorkout;
     document.getElementById('reset-cam-btn').onclick = () => resetCameraFn();
-    document.getElementById('toggle-anim-btn').onclick = (e) => {
+    const toggleAnimBtn = document.getElementById('toggle-anim-btn');
+    toggleAnimBtn.textContent = animPaused ? 'Resume 3D' : 'Pause 3D';
+    updateViewerBadge();
+    toggleAnimBtn.onclick = () => {
       animPaused = !animPaused;
-      e.target.textContent = animPaused ? 'Resume 3D' : 'Pause 3D';
+      state.animPaused = animPaused;
+      saveState();
+      toggleAnimBtn.textContent = animPaused ? 'Resume 3D' : 'Pause 3D';
+      updateViewerBadge();
     };
 
     ['s1', 's16', 's31'].forEach(k => {
@@ -572,6 +650,7 @@
     document.getElementById('timer-start-btn').onclick = () => {
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-start-btn').textContent = 'Start'; return; }
       beep(660, 0.12);
+      document.getElementById('timer-status').textContent = '';
       document.getElementById('timer-start-btn').textContent = 'Pause';
       timerInterval = setInterval(() => {
         remaining--;
@@ -586,13 +665,44 @@
       }, 1000);
     };
     document.getElementById('timer-reset-btn').onclick = () => {
+      if (timerInterval && !window.confirm('Reset the active timer?')) return;
       clearInterval(timerInterval); timerInterval = null;
       document.getElementById('timer-start-btn').textContent = 'Start';
       curRound = 1;
       remaining = document.getElementById('timer-mode').value === 'tjt' ? 120 : 60;
       updateTimerDisplay();
     };
-    document.getElementById('timer-mode').onchange = () => document.getElementById('timer-reset-btn').click();
+    document.getElementById('timer-mode').onchange = () => {
+      clearInterval(timerInterval); timerInterval = null;
+      document.getElementById('timer-start-btn').textContent = 'Start';
+      curRound = 1;
+      remaining = document.getElementById('timer-mode').value === 'tjt' ? 120 : 60;
+      updateTimerDisplay();
+    };
+    document.getElementById('apply-tjt-btn').onclick = () => {
+      const reps = Number(document.getElementById('tjt-test-reps').value);
+      if (!reps || reps < 0) {
+        document.getElementById('timer-status').textContent = 'Enter reps first.';
+        return;
+      }
+      const w = Number(weekSelect.value);
+      const idx = Number(sessionSelect.value) || 0;
+      const sess = buildWeekSessions(w)[idx];
+      const existing = state.logs[sess.key] || {};
+      const tag = `TJT 2-min: ${reps} reps`;
+      state.logs[sess.key] = {
+        ...existing,
+        date: existing.date || new Date().toISOString().slice(0, 10),
+        loads: existing.loads ? `${existing.loads}; ${tag}` : tag
+      };
+      if (sess.key === 'S1' && !state.tjt.s1) state.tjt.s1 = reps;
+      if (sess.key === 'S16' && !state.tjt.s16) state.tjt.s16 = reps;
+      if (sess.key === 'S31' && !state.tjt.s31) state.tjt.s31 = reps;
+      saveState();
+      renderWorkout();
+      renderTjtSummary();
+      document.getElementById('timer-status').textContent = `Added to ${sess.key} log.`;
+    };
 
     const kmList = document.getElementById('key-moves-list');
     KEY_MOVES.forEach(m => {
@@ -601,6 +711,7 @@
       div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><button class="pill">3D</button>`;
       div.querySelector('button').onclick = () => {
         currentAnim = m.anim;
+        updateViewerBadge();
         document.getElementById('active-ex-name').textContent = m.name;
         document.getElementById('active-ex-cue').textContent = m.cue;
         switchTab('workout');
@@ -613,23 +724,62 @@
       document.getElementById('completion-stats').textContent = `Completed sessions: ${doneCount} / 35`;
     }
     document.getElementById('export-json-btn').onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dryland-log.json'; a.click();
+      const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), ...state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dryland-log.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      document.getElementById('backup-status').textContent = 'Exported JSON (v2).';
     };
     document.getElementById('export-csv-btn').onclick = () => {
       const rows = [['Session', 'Done', 'Date', 'Minutes', 'RPE', 'Loads/TJT', 'Notes']];
       Object.entries(state.logs).forEach(([k, l]) => {
-        rows.push([k, l.done ? 'yes' : 'no', l.date || '', l.time || '', l.rpe || '', l.loads || '', (l.notes || '').replace(/"/g, '""')]);
+        rows.push([k, l?.done ? 'yes' : 'no', l?.date || '', l?.time || '', l?.rpe || '', l?.loads || '', l?.notes || '']);
       });
-      const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dryland-log.csv'; a.click();
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dryland-log.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      document.getElementById('backup-status').textContent = 'Exported CSV.';
     };
     document.getElementById('import-btn').onclick = () => document.getElementById('import-file').click();
     document.getElementById('import-file').onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
-      state = { ...defaultState, ...JSON.parse(await file.text()) };
-      saveState(); renderSessionSelect(); renderTjtSummary(); updateStats();
+      try {
+        const incoming = JSON.parse(await file.text());
+        const mergedLogs = { ...state.logs };
+        let added = 0;
+        if (incoming?.logs && typeof incoming.logs === 'object') {
+          Object.entries(incoming.logs).forEach(([k, val]) => {
+            if (!mergedLogs[k] || (!mergedLogs[k].done && val?.done) || (val?.date && val.date >= (mergedLogs[k].date || ''))) {
+              mergedLogs[k] = { ...(mergedLogs[k] || {}), ...val };
+              added++;
+            }
+          });
+        }
+        state = {
+          ...state,
+          profile: incoming?.profile || state.profile,
+          tjt: {
+            s1: incoming?.tjt?.s1 ?? state.tjt.s1,
+            s16: incoming?.tjt?.s16 ?? state.tjt.s16,
+            s31: incoming?.tjt?.s31 ?? state.tjt.s31
+          },
+          logs: mergedLogs
+        };
+        saveState();
+        profileSelect.value = state.profile;
+        document.getElementById('tjt-s1').value = state.tjt.s1 ?? '';
+        document.getElementById('tjt-s16').value = state.tjt.s16 ?? '';
+        document.getElementById('tjt-s31').value = state.tjt.s31 ?? '';
+        renderSessionSelect(); renderTjtSummary(); updateStats();
+        document.getElementById('backup-status').textContent = `Merged backup (${added} session entries updated).`;
+      } catch {
+        document.getElementById('backup-status').textContent = 'Invalid JSON file.';
+      } finally {
+        e.target.value = '';
+      }
     };
 
     function switchTab(name) {
