@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#080c14" />
-  <title>Dryland Ski Prep · Anatomical Coach & Tracker</title>
+  <title>Dryland Ski Prep · Video & 3D Coach</title>
   <script type="importmap">
     {
       "imports": {
@@ -28,6 +28,7 @@
       --accent-glow: rgba(56, 189, 248, 0.22);
       --accent-2: #10b981;
       --warn: #f59e0b;
+      --yt: #ef4444;
       --border: rgba(148, 163, 184, 0.14);
       --border-strong: rgba(148, 163, 184, 0.26);
       --radius: 16px;
@@ -158,7 +159,20 @@
     }
     .ex-item.active .btn-3d { background: var(--accent); color: #04101c; border-color: var(--accent); }
 
-    /* Media Stage & Toolbar */
+    /* Mode Switcher & Stage */
+    .stage-mode-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .yt-link-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      text-decoration: none; font-size: 11.5px; font-weight: 700;
+      color: #fca5a5; background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 999px; padding: 6px 11px;
+    }
+    .yt-link-btn:hover { background: rgba(239, 68, 68, 0.22); }
+
     .toolbar-4 {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
     }
@@ -170,34 +184,31 @@
     .tool-btn.active {
       background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent);
     }
+
     #viewer-wrap {
-      position: relative; height: 340px; border-radius: 14px; overflow: hidden;
+      position: relative; height: 320px; border-radius: 14px; overflow: hidden;
       background: radial-gradient(circle at 50% 35%, #182740 0%, #070b12 85%);
       border: 1px solid var(--border-strong);
       touch-action: none;
     }
+    #viewer-wrap.yt-mode {
+      height: auto; aspect-ratio: 16 / 9; background: #000;
+    }
+    #yt-frame {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; z-index: 6; display: none; background: #000;
+    }
     #viewer-wrap canvas { display: block; width: 100%; height: 100%; }
     #fallback-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 1; }
-    #coach-video {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain; background: #070b12; z-index: 2; display: none;
-    }
-    #video-guide-overlay {
-      position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none;
-    }
-    #video-guide-overlay::after {
-      content: ""; position: absolute; left: 50%; top: 12%; bottom: 12%;
-      border-left: 1.5px dashed rgba(245, 158, 11, 0.45);
-    }
     #viewer-badge {
-      position: absolute; top: 10px; left: 10px; z-index: 5;
+      position: absolute; top: 10px; left: 10px; z-index: 4;
       background: rgba(8, 12, 20, 0.84); backdrop-filter: blur(8px);
       border: 1px solid var(--border); border-radius: 999px;
       padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text);
       pointer-events: none;
     }
     #muscle-legend {
-      position: absolute; top: 10px; right: 10px; z-index: 5;
+      position: absolute; top: 10px; right: 10px; z-index: 4;
       display: flex; gap: 8px; align-items: center;
       background: rgba(8, 12, 20, 0.84); backdrop-filter: blur(8px);
       border: 1px solid var(--border); border-radius: 999px;
@@ -208,17 +219,10 @@
     .dot-p { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
     .dot-s { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
     #viewer-fallback {
-      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 5;
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 4;
       text-align: center; font-size: 11px; color: var(--text-2);
       background: rgba(8, 12, 20, 0.84); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 10px; pointer-events: none;
-    }
-    #clip-progress-bar {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 6;
-      background: rgba(255,255,255,0.12); display: none;
-    }
-    #clip-progress-fill {
-      height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear;
     }
 
     .phase-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
@@ -230,6 +234,7 @@
       border-color: var(--accent); color: var(--accent);
       background: rgba(56, 189, 248, 0.14);
     }
+
     .coach-box {
       margin-top: 12px; padding: 12px 14px; border-radius: 13px;
       background: rgba(11, 18, 30, 0.85); border: 1px solid var(--border);
@@ -243,8 +248,8 @@
       padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
       background: var(--panel-3); color: var(--text-2); border: 1px solid var(--border);
     }
-    .engine-pill.hd {
-      background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.4);
+    .engine-pill.yt {
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);
     }
     .coach-box ol { margin: 0 0 0 18px; padding: 0; color: var(--text-2); }
     .coach-box li { margin-bottom: 4px; }
@@ -252,15 +257,6 @@
       margin-top: 8px; padding: 7px 10px; border-radius: 9px;
       background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.24);
       font-size: 12px; color: #fcd34d;
-    }
-    .media-hint {
-      margin-top: 8px; font-size: 11px; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    code.file-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px; background: var(--panel-2); color: var(--accent);
-      padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border);
     }
 
     /* Log & Timer */
@@ -273,14 +269,6 @@
     .done-pill input { width: 18px; height: 18px; accent-color: var(--accent-2); margin: 0; padding: 0; }
     .timer-big { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
     .status-note { font-size: 12px; font-weight: 600; color: var(--accent-2); min-height: 16px; }
-
-    /* Media Checklist Table */
-    .media-list { display: grid; gap: 6px; margin-top: 10px; }
-    .media-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
-      font-size: 12px;
-    }
 
     /* Bottom Nav */
     nav.bottom {
@@ -302,7 +290,7 @@
       border-radius: 999px; background: var(--accent);
     }
     nav.bottom svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .pill {
       background: var(--panel-2); border: 1px solid var(--border);
       color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12px;
@@ -312,10 +300,10 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-icon">HD</div>
+      <div class="brand-icon">SKI</div>
       <div>
         <h1>Dryland Ski Prep</h1>
-        <div class="sub">7-Week Plan · Coach &amp; Log</div>
+        <div class="sub">7-Week Plan · Video &amp; 3D Coach</div>
       </div>
     </div>
     <div class="seg-toggle" role="group" aria-label="Load preset">
@@ -351,28 +339,42 @@
         <div class="card-header" style="margin-bottom:10px;">
           <div>
             <div class="ex-title" id="active-ex-name" style="font-size:16px;">Select an exercise</div>
-            <div class="ex-meta" id="active-ex-cue">Tap a phase to freeze · Slow-mo supported</div>
+            <div class="ex-meta" id="active-ex-cue">Watch the official exercise demo or switch to the offline 3D coach</div>
           </div>
         </div>
 
-        <div class="toolbar-4">
+        <div class="stage-mode-bar">
+          <div class="seg-toggle" role="group" aria-label="Visual coach mode">
+            <button id="mode-yt-btn" class="active" type="button">YouTube Demo</button>
+            <button id="mode-3d-btn" type="button">3D Coach</button>
+          </div>
+          <a id="yt-external-link" class="yt-link-btn" href="https://www.youtube.com/watch?v=zrQN3qOIy44" target="_blank" rel="noopener noreferrer">
+            Open in YouTube ↗
+          </a>
+        </div>
+
+        <div class="toolbar-4 hidden" id="toolbar-3d">
           <button id="toggle-guides-btn" class="tool-btn active">Guides: ON</button>
           <button id="toggle-speed-btn" class="tool-btn">1× Speed</button>
           <button id="reset-cam-btn" class="tool-btn">Reset View</button>
           <button id="toggle-anim-btn" class="tool-btn">Pause</button>
         </div>
 
-        <div id="viewer-wrap">
-          <div id="viewer-badge">Loading…</div>
-          <div id="muscle-legend"><span><i class="dot-p"></i>Primary</span><span><i class="dot-s"></i>Secondary</span></div>
-          <video id="coach-video" muted loop playsinline autoplay preload="metadata"></video>
-          <div id="video-guide-overlay"></div>
+        <div id="viewer-wrap" class="yt-mode">
+          <iframe
+            id="yt-frame"
+            title="Exercise demonstration video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+          <div id="viewer-badge" class="hidden">Loading…</div>
+          <div id="muscle-legend" class="hidden"><span><i class="dot-p"></i>Primary</span><span><i class="dot-s"></i>Secondary</span></div>
           <canvas id="fallback-canvas"></canvas>
-          <div id="viewer-fallback">Loading visual coach…</div>
-          <div id="clip-progress-bar"><div id="clip-progress-fill"></div></div>
+          <div id="viewer-fallback" class="hidden">Loading 3D coach…</div>
         </div>
 
-        <div class="phase-strip" aria-label="Rep phase selector">
+        <div class="phase-strip hidden" id="phase-strip-3d" aria-label="Rep phase selector">
           <button class="phase-btn active" data-phase="0">1. Setup</button>
           <button class="phase-btn" data-phase="1">2. Load</button>
           <button class="phase-btn" data-phase="2">3. Drive</button>
@@ -382,11 +384,10 @@
         <div class="coach-box">
           <div class="coach-box-head">
             <span>How to Do It (Beginner Steps)</span>
-            <span id="coach-engine-tag" class="engine-pill">Loading</span>
+            <span id="coach-engine-tag" class="engine-pill yt">YouTube Demo</span>
           </div>
           <ol id="coach-steps"></ol>
           <div class="coach-mistake" id="coach-mistake"></div>
-          <div class="media-hint" id="media-hint"></div>
         </div>
       </div>
 
@@ -461,7 +462,7 @@
         <div class="card-header" style="margin-bottom:6px;">
           <div>
             <h2 class="section-title">Key Moves &amp; Counting Rules</h2>
-            <div class="sub">Tap any move to play its anatomical clip (or built-in 3D coach)</div>
+            <div class="sub">Tap any of the 20 moves to watch its YouTube demo &amp; form breakdown</div>
           </div>
         </div>
         <div id="key-moves-list"></div>
@@ -479,14 +480,6 @@
           <input type="file" id="import-file" accept=".json" class="hidden" />
         </div>
         <div class="status-note" id="backup-status" style="margin-top:10px;" aria-live="polite"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">Anatomical Video Clips (<code class="file-tag">/media/</code>)</h2>
-        <div class="sub" style="margin-top:4px;">
-          Upload looping <code class="file-tag">.mp4</code> clips into a <code class="file-tag">media</code> folder in your GitHub repo using these exact filenames. Any move without a clip automatically uses the built-in 3D coach.
-        </div>
-        <div id="media-checklist" class="media-list"></div>
       </div>
     </section>
   </main>
@@ -523,30 +516,30 @@
         mistake: 'Common mistake: Letting knees cave inward or heels peel off the ground.'
       },
       lunge: {
-        label: 'Overhead Lunge',
+        label: 'Low Back Lunge',
         phases: ['1. Tall Setup', '2. Step & Drop', '3. Hold / Stabilize', '4. Return'],
         steps: [
-          'Lock arms straight overhead with ribs tucked down and core braced.',
-          'Step into a controlled lunge, lowering back knee smoothly toward the floor.',
-          'Keep torso upright and drive through the front heel to return to start.'
+          'Take a shallow lunge step with a slight bend in both knees and arms locked overhead.',
+          'Lean slightly forward at the hips with palms facing each other and core engaged.',
+          'Hold for 15 seconds per side with steady breathing, then switch legs.'
         ],
-        mistake: 'Common mistake: Over-arching the lower back or letting the front knee wobble inward.'
+        mistake: 'Common mistake: Collapsing the chest or letting the front knee wobble inward.'
       },
       boxJump: {
-        label: 'TJT Box Jump',
+        label: 'TJT to Box',
         phases: ['1. Load Hips', '2. Explode', '3. Soft Land', '4. Step Down'],
         steps: [
           'Stand facing the 12–15" box with feet hip-width apart and arms swung back.',
-          'Dip quickly into a quarter squat and explode upward, swinging arms forward.',
-          'Land softly with both feet flat on top of the box, absorb the landing, then step/hop down.'
+          'Touch, dip quickly, and explode upward onto the box with both feet landing flat.',
+          'Absorb softly in a quarter squat, then hop or step down cleanly for the next rep.'
         ],
         mistake: 'Common mistake: Landing stiff-legged or cutting the jump short without full foot contact.'
       },
       press: {
-        label: 'Clean & Press',
+        label: 'Sandbag Clean & Press',
         phases: ['1. Rack Load', '2. Dip / Brace', '3. Press Up', '4. Lower'],
         steps: [
-          'Hold the sandbag or dumbbells firmly at shoulder height with core tight.',
+          'Clean the sandbag explosively to your shoulders with elbows forward and core tight.',
           'Press straight overhead until arms lock out beside your ears without flaring ribs.',
           'Lower under control back to the shoulders before starting the next rep.'
         ],
@@ -563,7 +556,7 @@
         mistake: 'Common mistake: Twisting hips sideways during the rows or rounding the back during the clean.'
       },
       plankRow: {
-        label: 'Plank Row / Scotty Bob',
+        label: 'Scotty Bob / Plank Row',
         phases: ['1. Plank Set', '2. Push-Up', '3. Row Left', '4. Row Right'],
         steps: [
           'Set a strong plank on dumbbells with hands under shoulders and feet slightly wider than hips.',
@@ -573,7 +566,7 @@
         mistake: 'Common mistake: Letting hips sag toward the floor or twisting your torso to yank the weight.'
       },
       bridge: {
-        label: 'Hamstring Leg Curl / Bridge',
+        label: 'Poor Man’s Leg Curl',
         phases: ['1. Heels Set', '2. Brace Core', '3. Hip Drive', '4. Lower'],
         steps: [
           'Lie on your back with heels anchored firmly on the bench and arms flat at your sides.',
@@ -586,7 +579,7 @@
         label: 'Hip Hinge / Good Morning',
         phases: ['1. Tall Spine', '2. Push Hips Back', '3. Hamstring Load', '4. Snap Tall'],
         steps: [
-          'Stand with soft knees, proud chest, and load braced tightly against your upper back or chest.',
+          'Stand with soft knees, proud chest, and load braced tightly against your shoulders or back.',
           'Push your hips straight backward while keeping your spine completely flat.',
           'Stop when you feel a strong hamstring stretch, then drive hips forward to stand.'
         ],
@@ -624,35 +617,38 @@
       }
     };
 
+    // All 20 Key Moves with verified YouTube exercise demonstration IDs
     const KEY_MOVES = [
-      { id: 'tjt', slug: 'tjt-box-jump', name: 'TJT to Box (Touch/Jump/Touch)', cue: '1 rep = feet land on 12–15" box. Max reps in 2 min for assessment.', anim: 'boxJump' },
-      { id: 'mini_blaster', slug: 'mini-leg-blaster', name: 'Mini Leg Blaster', cue: '10 air squats, 5 lunges/leg, 5 jumping lunges/leg, 5 jump squats unbroken.', anim: 'squat' },
-      { id: 'full_blaster', slug: 'full-leg-blaster', name: 'Full Leg Blaster', cue: '20 air squats, 10 lunges/leg, 10 jumping lunges/leg, 10 jump squats unbroken.', anim: 'squat' },
-      { id: 'scotty_bob', slug: 'scotty-bob', name: 'Scotty Bob', cue: 'Plank on DBs: push-up + row R, push-up + row L = 1 rep.', anim: 'plankRow' },
-      { id: 'poor_mans_curl', slug: 'poor-mans-leg-curl', name: 'Poor Man’s Leg Curl', cue: 'Heels on bench, back flat, drive hips up with hamstrings/glutes.', anim: 'bridge' },
-      { id: 'slasher', slug: 'kneeling-slasher', name: 'Kneeling Slasher', cue: '10 to right, swap knees, 10 to left with DB.', anim: 'twist' },
-      { id: 'sandbag_cp', slug: 'sandbag-clean-press', name: 'Sandbag Clean & Press / Burpee', cue: 'Clean sandbag to shoulders and press overhead; scale to hit reps.', anim: 'press' },
-      { id: 'pullup', slug: 'pullup', name: 'Pull-ups / Chin-ups / Mixed', cue: 'Strict reps; scale to hit prescribed count.', anim: 'pullup' },
-      { id: 'spectacular', slug: 'mr-spectacular', name: 'Mr. Spectacular', cue: '2-hand DB clean & press, set down, walk out, 1 push-up, walk back = 1 rep.', anim: 'manMaker' },
-      { id: 'drag', slug: 'sandbag-drag', name: 'Backwards Sandbag Drag', cue: 'On all fours, pull back R then L = 1 rep.', anim: 'plankRow' },
-      { id: 'good_morning', slug: 'sandbag-good-morning', name: 'Sandbag Good Morning', cue: 'Hinge at hips with flat back, sandbag loaded.', anim: 'hinge' },
-      { id: 'getup_run', slug: 'sandbag-getup-run', name: 'Sandbag Get-up & Run / Toss & Chase', cue: 'Get-up, 40 ft run, switch shoulders each round; toss & chase = 1 rep/toss.', anim: 'press' },
-      { id: 'crawl', slug: 'db-crawl', name: 'DB Crawl / Pass-Through', cue: 'Slide/pass DBs in plank; R + L = 1 rep.', anim: 'plankRow' },
-      { id: 'man_maker', slug: 'renegade-man-maker', name: 'Renegade Man Maker', cue: 'Push-up, row R, row L, stand, clean, push press.', anim: 'manMaker' },
-      { id: 'founder', slug: 'standing-founder', name: '15/15 Standing Founder', cue: '15s hands at sides, 15s arms overhead hinge.', anim: 'hinge' },
-      { id: 'toe_touch', slug: 'toe-touch-complex', name: '3/3/3 Toe Touch Complex', cue: '3 toes-up, 3 heels-up, 3 flat with roller/towel pinched.', anim: 'hinge' },
-      { id: 'ham_hell', slug: 'hamstring-hell', name: 'Hamstring Hell', cue: 'Poor man’s leg curls + donkey kicks per leg.', anim: 'bridge' },
-      { id: 'cross_clean', slug: 'sandbag-cross-clean', name: 'Sandbag Cross Clean', cue: 'Clean across body to opposite shoulder (5 each direction = 10 total).', anim: 'press' },
-      { id: 'low_back_lunge', slug: 'low-back-lunge', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'lunge' },
-      { id: 'foam_roll', slug: 'foam-roll-complex', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' }
+      { id: 'tjt', ytId: 'zrQN3qOIy44', name: 'TJT to Box (Touch/Jump/Touch)', cue: '1 rep = feet land on 12–15" box. Max reps in 2 min for assessment.', anim: 'boxJump' },
+      { id: 'mini_blaster', ytId: 'snSGnFM2KO0', name: 'Mini Leg Blaster', cue: '10 air squats, 5 lunges/leg, 5 jumping lunges/leg, 5 jump squats unbroken.', anim: 'squat' },
+      { id: 'full_blaster', ytId: 'Yvr6TE9ujyY', name: 'Full Leg Blaster', cue: '20 air squats, 10 lunges/leg, 10 jumping lunges/leg, 10 jump squats unbroken.', anim: 'squat' },
+      { id: 'scotty_bob', ytId: 'neRybw78Z00', name: 'Scotty Bob', cue: 'Plank on DBs: push-up + row R, push-up + row L = 1 rep.', anim: 'plankRow' },
+      { id: 'poor_mans_curl', ytId: 'Zpbk1B53qdE', name: 'Poor Man’s Leg Curl', cue: 'Heels on bench, back flat, drive hips up with hamstrings/glutes.', anim: 'bridge' },
+      { id: 'slasher', ytId: 'LDvgrfi2mxQ', name: 'Kneeling Slasher', cue: '10 to right, swap knees, 10 to left with DB.', anim: 'twist' },
+      { id: 'sandbag_cp', ytId: 'A0kCLlaAcTo', name: 'Sandbag Clean & Press / Burpee', cue: 'Clean sandbag to shoulders and press overhead; scale to hit reps.', anim: 'press' },
+      { id: 'pullup', ytId: '9yVGh3XbJ34', name: 'Pull-ups / Chin-ups / Mixed', cue: 'Strict reps; scale to hit prescribed count.', anim: 'pullup' },
+      { id: 'spectacular', ytId: 'vGTBZK02Ubo', name: 'Mr. Spectacular', cue: '2-hand DB clean & press, set down, walk out, 1 push-up, walk back = 1 rep.', anim: 'manMaker' },
+      { id: 'drag', ytId: 'shAh_CVTdts', name: 'Backwards Sandbag Drag', cue: 'On all fours, pull back R then L = 1 rep.', anim: 'plankRow' },
+      { id: 'good_morning', ytId: '7flKLrvQnK8', name: 'Sandbag Good Morning', cue: 'Hinge at hips with flat back, sandbag loaded.', anim: 'hinge' },
+      { id: 'getup_run', ytId: 'fc5sP0O2Lnw', name: 'Sandbag Get-up & Run / Toss & Chase', cue: 'Get-up, 40 ft run, switch shoulders each round; toss & chase = 1 rep/toss.', anim: 'press' },
+      { id: 'crawl', ytId: 'hBgMaotGYyo', name: 'DB Crawl / Pass-Through', cue: 'Slide/pass DBs in plank; R + L = 1 rep.', anim: 'plankRow' },
+      { id: 'man_maker', ytId: 'HXtr_rS7tGw', name: 'Renegade Man Maker', cue: 'Push-up, row R, row L, stand, clean, push press.', anim: 'manMaker' },
+      { id: 'founder', ytId: 'DATDJEtmR-Q', name: '15/15 Standing Founder', cue: '15s hands at sides, 15s arms overhead hinge.', anim: 'hinge' },
+      { id: 'toe_touch', ytId: 'EKKpSDn4LOQ', name: '3/3/3 Toe Touch Complex', cue: '3 toes-up, 3 heels-up, 3 flat with roller/towel pinched.', anim: 'hinge' },
+      { id: 'ham_hell', ytId: 'jPEM24o2zBo', name: 'Hamstring Hell', cue: 'Poor man’s leg curls + donkey kicks per leg.', anim: 'bridge' },
+      { id: 'cross_clean', ytId: 'uZw5zVU8X6w', name: 'Sandbag Cross Clean', cue: 'Clean across body to opposite shoulder (5 each direction = 10 total).', anim: 'press' },
+      { id: 'low_back_lunge', ytId: 'jOUbzIkkLBQ', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'lunge' },
+      { id: 'foam_roll', ytId: 'CtoBwguLwV0', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' }
     ];
 
+    const MOVE_BY_ID = Object.fromEntries(KEY_MOVES.map(m => [m.id, m]));
+
     const STORAGE_KEY = 'dryland_ski_prep_v2';
-    const defaultState = { schemaVersion: 2, profile: 'men', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
+    const defaultState = { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
     let state = loadState();
 
     function cloneDefaultState() {
-      return { schemaVersion: 2, profile: 'men', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
+      return { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
     }
     function loadState() {
       try {
@@ -660,6 +656,7 @@
         if (!raw) return cloneDefaultState();
         return {
           ...cloneDefaultState(), ...raw,
+          visualMode: raw.visualMode === '3d' ? '3d' : 'yt',
           animPaused: Boolean(raw.animPaused),
           showGuides: raw.showGuides !== false,
           tjt: { ...defaultState.tjt, ...(raw.tjt || {}) },
@@ -722,183 +719,128 @@
         : `${week === 7 ? 3 : 5}-rd Grind: 10x DB pass-through 15/25# · 5x sandbag cross clean 40/60# · 15/15 low back lunge`;
       const runDist = week <= 2 ? '3 miles (or 30–40 min bike)' : week <= 4 ? '3.5 miles (or 35–45 min bike)' : '4 miles (or 45–55 min bike)';
 
-      const liftASlug = week <= 2 ? 'sandbag-clean-press' : week <= 4 ? 'sandbag-clean-press' : 'sandbag-getup-run';
-      const liftBSlug = week <= 2 ? 'mr-spectacular' : week <= 4 ? 'renegade-man-maker' : 'sandbag-getup-run';
-      const hamSlug = week <= 4 ? 'poor-mans-leg-curl' : 'hamstring-hell';
-      const eccSlug = week <= 2 ? 'mini-leg-blaster' : 'full-leg-blaster';
-      const grindSlug = week <= 2 ? 'sandbag-drag' : 'db-crawl';
+      const liftAMove = week <= 4 ? 'sandbag_cp' : 'getup_run';
+      const liftBMove = week <= 2 ? 'spectacular' : week <= 4 ? 'man_maker' : 'getup_run';
+      const hamMove = week <= 4 ? 'poor_mans_curl' : 'ham_hell';
+      const eccMove = week <= 2 ? 'mini_blaster' : 'full_blaster';
+      const grindMove = week <= 2 ? 'drag' : 'crawl';
 
       return [
         { key: `S${s}`, label: `Day 1 · Session ${s}`, focus: 'Leg lactate tolerance, upper body, total body, hamstrings', items: [
-          ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt-box-jump'],
-          ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt-box-jump']] : []),
-          ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt-box-jump'],
-          ['Strength', liftA, 'press', liftASlug],
-          ['Hamstrings', hamA, 'bridge', hamSlug]
+          ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt'],
+          ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt']] : []),
+          ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt'],
+          ['Strength', liftA, 'press', liftAMove],
+          ['Hamstrings', hamA, 'bridge', hamMove]
         ]},
         { key: `S${s+1}`, label: `Day 2 · Session ${s+1}`, focus: 'Eccentric leg strength, upper body, chassis integrity', items: [
-          ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini-leg-blaster'],
-          ['Blasters', eccBlock, 'squat', eccSlug],
-          ['Grind', grind, 'plankRow', grindSlug],
-          ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam-roll-complex']
+          ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster'],
+          ['Blasters', eccBlock, 'squat', eccMove],
+          ['Grind', grind, 'plankRow', grindMove],
+          ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll']
         ]},
         { key: `S${s+2}`, label: `Day 3 · Session ${s+2}`, focus: 'Recovery run / bike', items: [
-          ['Easy Cardio', runDist, 'lunge', 'low-back-lunge'],
-          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll', 'foam-roll-complex']
+          ['Easy Cardio', runDist, 'lunge', 'low_back_lunge'],
+          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll', 'foam_roll']
         ]},
         { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, focus: week === 7 ? 'TOTAL REST' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: week === 7
-          ? [['Total Rest', 'No training.', 'foamRoll', 'foam-roll-complex']]
+          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll']]
           : [
-              ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt-box-jump'],
-              ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt-box-jump'],
-              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBSlug],
-              ['Hamstrings', hamA, 'bridge', hamSlug]
+              ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt'],
+              ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt'],
+              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBMove],
+              ['Hamstrings', hamA, 'bridge', hamMove]
             ]
         },
         { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, focus: week === 7 ? 'TOTAL REST' : 'Eccentric leg strength, upper body, chassis integrity', items: week === 7
-          ? [['Total Rest', 'No training.', 'foamRoll', 'foam-roll-complex']]
+          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll']]
           : [
-              ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini-leg-blaster'],
-              ['Blasters', eccBlock, 'squat', eccSlug],
-              ['Grind', grind, 'plankRow', grindSlug],
-              ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam-roll-complex']
+              ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster'],
+              ['Blasters', eccBlock, 'squat', eccMove],
+              ['Grind', grind, 'plankRow', grindMove],
+              ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll']
             ]
         }
       ];
     }
 
-    // --- HYBRID MEDIA STAGE: ANATOMICAL MP4 CLIPS FIRST, 3D/2D FALLBACK ---
+    // --- STAGE CONTROLLER: YOUTUBE DEMO + OFFLINE 3D/2D COACH ---
     const wrap = document.getElementById('viewer-wrap');
+    const ytFrame = document.getElementById('yt-frame');
+    const ytExternalLink = document.getElementById('yt-external-link');
+    const modeYtBtn = document.getElementById('mode-yt-btn');
+    const mode3dBtn = document.getElementById('mode-3d-btn');
+    const toolbar3d = document.getElementById('toolbar-3d');
+    const phaseStrip3d = document.getElementById('phase-strip-3d');
     const badge = document.getElementById('viewer-badge');
+    const muscleLegend = document.getElementById('muscle-legend');
     const fallbackEl = document.getElementById('viewer-fallback');
     const fallbackCanvas = document.getElementById('fallback-canvas');
-    const videoEl = document.getElementById('coach-video');
-    const videoGuideOverlay = document.getElementById('video-guide-overlay');
-    const clipProgBar = document.getElementById('clip-progress-bar');
-    const clipProgFill = document.getElementById('clip-progress-fill');
     const engineTag = document.getElementById('coach-engine-tag');
-    const mediaHint = document.getElementById('media-hint');
-    const resetCamBtn = document.getElementById('reset-cam-btn');
     const phaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
 
-    let currentAnim = 'squat', currentSlug = 'mini-leg-blaster';
+    let visualMode = state.visualMode || 'yt';
+    let currentAnim = 'boxJump', currentYtId = 'zrQN3qOIy44';
     let animPaused = Boolean(state.animPaused), showGuides = Boolean(state.showGuides);
     let playbackSpeed = 1, frozenPhase = null, resetCameraFn = () => {}, frameForAnimFn = () => {}, clockT = 0;
-    let videoActive = false, has3D = false, videoLoadToken = 0;
+    let has3D = false, lastLoadedYtId = '';
 
-    function updateEngineTag() {
-      if (videoActive) {
-        engineTag.textContent = 'HD Anatomical Clip';
-        engineTag.classList.add('hd');
-        resetCamBtn.textContent = 'Restart Clip';
+    function updateStageModeUI() {
+      const isYt = visualMode === 'yt';
+      modeYtBtn.classList.toggle('active', isYt);
+      mode3dBtn.classList.toggle('active', !isYt);
+      wrap.classList.toggle('yt-mode', isYt);
+      ytFrame.style.display = isYt ? 'block' : 'none';
+      ytExternalLink.classList.toggle('hidden', !isYt);
+      toolbar3d.classList.toggle('hidden', isYt);
+      phaseStrip3d.classList.toggle('hidden', isYt);
+      badge.classList.toggle('hidden', isYt);
+      muscleLegend.classList.toggle('hidden', isYt);
+      if (!isYt && !has3D) fallbackEl.classList.remove('hidden');
+      else fallbackEl.classList.add('hidden');
+
+      if (isYt) {
+        engineTag.textContent = 'YouTube Demo';
+        engineTag.classList.add('yt');
+        loadYouTubeEmbed(currentYtId);
       } else {
+        ytFrame.src = 'about:blank';
+        lastLoadedYtId = '';
         engineTag.textContent = has3D ? 'Interactive 3D' : '2D Offline Coach';
-        engineTag.classList.remove('hd');
-        resetCamBtn.textContent = 'Reset View';
+        engineTag.classList.remove('yt');
+        frameForAnimFn(currentAnim);
+        updateViewerBadge();
       }
     }
 
-    function updateCoachBox(anim, slug) {
+    function loadYouTubeEmbed(ytId) {
+      if (!ytId) return;
+      ytExternalLink.href = `https://www.youtube.com/watch?v=${ytId}`;
+      if (visualMode !== 'yt') return;
+      if (lastLoadedYtId === ytId) return;
+      lastLoadedYtId = ytId;
+      ytFrame.src = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
+    }
+
+    modeYtBtn.onclick = () => { visualMode = 'yt'; state.visualMode = 'yt'; saveState(); updateStageModeUI(); };
+    mode3dBtn.onclick = () => { visualMode = '3d'; state.visualMode = '3d'; saveState(); updateStageModeUI(); };
+
+    function updateCoachBox(anim) {
       const g = ANIM_GUIDES[anim] || ANIM_GUIDES.squat;
       document.getElementById('coach-steps').innerHTML = g.steps.map(s => `<li>${s}</li>`).join('');
       document.getElementById('coach-mistake').textContent = g.mistake;
       phaseBtns.forEach((b, i) => { b.textContent = g.phases[i] || `${i + 1}. Phase`; });
-      if (videoActive) {
-        mediaHint.innerHTML = `<span>Playing <code class="file-tag">media/${slug}.mp4</code></span>`;
-      } else {
-        mediaHint.innerHTML = `<span>Add HD clip: <code class="file-tag">media/${slug}.mp4</code> (or <code class="file-tag">media/${anim}.mp4</code>)</span>`;
-      }
     }
 
     function syncPhaseUI(phaseIdx) {
       phaseBtns.forEach((b, i) => b.classList.toggle('active', i === phaseIdx));
     }
 
-    function syncVideoPlayback() {
-      if (!videoActive) return;
-      videoEl.playbackRate = playbackSpeed;
-      videoGuideOverlay.style.display = showGuides ? 'block' : 'none';
-      if (animPaused || frozenPhase !== null) {
-        videoEl.pause();
-      } else {
-        videoEl.play().catch(() => {});
-      }
-    }
-
-    function loadAnatomicalClip(slug, anim) {
-      const token = ++videoLoadToken;
-      videoActive = false;
-      videoEl.style.display = 'none';
-      videoGuideOverlay.style.display = 'none';
-      clipProgBar.style.display = 'none';
-      videoEl.pause();
-      updateEngineTag();
-      updateCoachBox(anim, slug);
-
-      // Try specific move clip first, then category clip, then fall back cleanly to 3D/2D
-      const candidates = [`./media/${slug}.mp4`];
-      if (anim && anim !== slug) candidates.push(`./media/${anim}.mp4`);
-
-      let idx = 0;
-      function tryNext() {
-        if (token !== videoLoadToken) return;
-        if (idx >= candidates.length) {
-          videoActive = false;
-          videoEl.removeAttribute('src');
-          videoEl.style.display = 'none';
-          clipProgBar.style.display = 'none';
-          updateEngineTag();
-          updateCoachBox(anim, slug);
-          updateViewerBadge();
-          return;
-        }
-        const url = candidates[idx++];
-        videoEl.onloadeddata = () => {
-          if (token !== videoLoadToken) return;
-          videoActive = true;
-          videoEl.style.display = 'block';
-          clipProgBar.style.display = 'block';
-          videoEl.currentTime = 0;
-          syncVideoPlayback();
-          updateEngineTag();
-          updateCoachBox(anim, url.replace('./media/', '').replace('.mp4', ''));
-          updateViewerBadge();
-        };
-        videoEl.onerror = () => {
-          if (token !== videoLoadToken) return;
-          tryNext();
-        };
-        videoEl.src = url;
-        videoEl.load();
-      }
-      tryNext();
-    }
-
-    videoEl.addEventListener('timeupdate', () => {
-      if (!videoActive || !videoEl.duration) return;
-      const pct = videoEl.currentTime / videoEl.duration;
-      clipProgFill.style.width = `${Math.min(100, pct * 100)}%`;
-      if (frozenPhase === null) {
-        const pIdx = Math.min(3, Math.floor(pct * 4));
-        syncPhaseUI(pIdx);
-      }
-    });
-
     phaseBtns.forEach(btn => {
       btn.onclick = () => {
         const idx = Number(btn.dataset.phase);
-        if (frozenPhase === idx) {
-          frozenPhase = null;
-          if (videoActive) syncVideoPlayback();
-        } else {
-          frozenPhase = idx;
-          clockT = (idx * 0.25 + 0.125);
-          if (videoActive && videoEl.duration) {
-            videoEl.pause();
-            videoEl.currentTime = (idx * 0.25) * videoEl.duration;
-            clipProgFill.style.width = `${idx * 25}%`;
-          }
-        }
+        if (frozenPhase === idx) { frozenPhase = null; }
+        else { frozenPhase = idx; clockT = (idx * 0.25 + 0.125); }
         syncPhaseUI(idx);
         updateViewerBadge();
       };
@@ -910,16 +852,22 @@
       badge.textContent = `${g.label} · ${tag}`;
     }
 
-    function selectExerciseVisual(name, cue, anim, slug, shouldScroll = false) {
-      currentAnim = anim;
-      currentSlug = slug || anim;
+    function selectExerciseVisual(name, cue, anim, moveId, shouldScroll = false) {
+      const move = MOVE_BY_ID[moveId];
+      currentAnim = anim || move?.anim || 'squat';
+      currentYtId = move?.ytId || 'zrQN3qOIy44';
       frozenPhase = null;
       clockT = 0;
-      frameForAnimFn(anim);
       document.getElementById('active-ex-name').textContent = name;
       document.getElementById('active-ex-cue').textContent = cue;
-      loadAnatomicalClip(currentSlug, currentAnim);
+      updateCoachBox(currentAnim);
       updateViewerBadge();
+      if (visualMode === 'yt') {
+        loadYouTubeEmbed(currentYtId);
+      } else {
+        ytExternalLink.href = `https://www.youtube.com/watch?v=${currentYtId}`;
+        frameForAnimFn(currentAnim);
+      }
       if (shouldScroll) {
         document.getElementById('coach-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
@@ -928,8 +876,11 @@
     // Complete 2D Articulated Fallback for ALL 11 Animations (Offline-Proof)
     function startFallback2D() {
       has3D = false;
-      updateEngineTag();
-      fallbackEl.textContent = 'Offline 2D Coach active · Upload /media/*.mp4 clips for HD anatomical loops';
+      if (visualMode === '3d') {
+        engineTag.textContent = '2D Offline Coach';
+        fallbackEl.textContent = 'Offline 2D Coach active';
+        fallbackEl.classList.remove('hidden');
+      }
       fallbackCanvas.style.display = 'block';
       const ctx = fallbackCanvas.getContext('2d');
       function resize() {
@@ -948,7 +899,7 @@
 
       (function draw2D() {
         requestAnimationFrame(draw2D);
-        if (videoActive) return;
+        if (visualMode === 'yt') return;
         if (!animPaused && frozenPhase === null) clockT = (clockT + 0.0055 * playbackSpeed) % 1;
         const p = clockT;
         const pIdx = Math.floor(p * 4) % 4;
@@ -1069,20 +1020,18 @@
       })();
     }
 
-    // Built-in Interactive 3D Coach (Automatic fallback when no /media/*.mp4 exists)
+    // Built-in Interactive 3D Coach (Offline-ready alternate mode)
     try {
       const THREE = await import('three');
       const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
       has3D = true;
-      fallbackEl.classList.add('hidden');
-      updateEngineTag();
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x080c14);
-      const camera = new THREE.PerspectiveCamera(38, wrap.clientWidth / wrap.clientHeight, 0.1, 60);
+      const camera = new THREE.PerspectiveCamera(38, Math.max(1, wrap.clientWidth) / Math.max(1, wrap.clientHeight), 0.1, 60);
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      renderer.setSize(Math.max(1, wrap.clientWidth), Math.max(1, wrap.clientHeight));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       wrap.appendChild(renderer.domElement);
@@ -1234,7 +1183,7 @@
 
       (function loop() {
         requestAnimationFrame(loop);
-        if (videoActive) return;
+        if (visualMode === 'yt') return;
         controls.update();
         plumbLine.visible = showGuides;
         boxMesh.visible = currentAnim === 'boxJump';
@@ -1419,18 +1368,18 @@
 
       const list = document.getElementById('exercise-list');
       list.innerHTML = '';
-      sess.items.forEach(([block, desc, anim, slug], i) => {
+      sess.items.forEach(([block, desc, anim, moveId], i) => {
         const div = document.createElement('div');
         div.className = 'ex-item' + (i === 0 ? ' active' : '');
         const formatted = fmtLoad(desc);
-        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><button class="btn-3d" type="button">View</button>`;
+        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><button class="btn-3d" type="button">Demo</button>`;
         div.onclick = () => {
           list.querySelectorAll('.ex-item').forEach(el => el.classList.remove('active'));
           div.classList.add('active');
-          selectExerciseVisual(block, formatted, anim, slug, false);
+          selectExerciseVisual(block, formatted, anim, moveId, false);
         };
         list.appendChild(div);
-        if (i === 0) selectExerciseVisual(block, formatted, anim, slug, false);
+        if (i === 0) selectExerciseVisual(block, formatted, anim, moveId, false);
       });
 
       const log = state.logs[sess.key] || {};
@@ -1460,22 +1409,7 @@
 
     weekSelect.onchange = renderSessionSelect;
     sessionSelect.onchange = renderWorkout;
-
-    resetCamBtn.onclick = () => {
-      if (videoActive) {
-        frozenPhase = null;
-        videoEl.currentTime = 0;
-        animPaused = false;
-        state.animPaused = false;
-        saveState();
-        toggleAnimBtn.textContent = 'Pause';
-        toggleAnimBtn.classList.remove('active');
-        syncVideoPlayback();
-        updateViewerBadge();
-      } else {
-        resetCameraFn();
-      }
-    };
+    document.getElementById('reset-cam-btn').onclick = () => resetCameraFn();
 
     const guidesBtn = document.getElementById('toggle-guides-btn');
     guidesBtn.textContent = showGuides ? 'Guides: ON' : 'Guides: OFF';
@@ -1484,7 +1418,6 @@
       showGuides = !showGuides; state.showGuides = showGuides; saveState();
       guidesBtn.textContent = showGuides ? 'Guides: ON' : 'Guides: OFF';
       guidesBtn.classList.toggle('active', showGuides);
-      if (videoActive) videoGuideOverlay.style.display = showGuides ? 'block' : 'none';
     };
 
     const speedBtn = document.getElementById('toggle-speed-btn');
@@ -1492,7 +1425,6 @@
       playbackSpeed = playbackSpeed === 1 ? 0.5 : 1;
       speedBtn.textContent = playbackSpeed === 1 ? '1× Speed' : '0.5× Slow';
       speedBtn.classList.toggle('active', playbackSpeed !== 1);
-      if (videoActive) videoEl.playbackRate = playbackSpeed;
       updateViewerBadge();
     };
 
@@ -1504,7 +1436,6 @@
       if (!animPaused) frozenPhase = null;
       toggleAnimBtn.textContent = animPaused ? 'Resume' : 'Pause';
       toggleAnimBtn.classList.toggle('active', animPaused);
-      if (videoActive) syncVideoPlayback();
       updateViewerBadge();
     };
 
@@ -1572,22 +1503,16 @@
     };
 
     const kmList = document.getElementById('key-moves-list');
-    const mediaChecklist = document.getElementById('media-checklist');
     KEY_MOVES.forEach(m => {
       const div = document.createElement('div');
       div.className = 'ex-item';
-      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><button class="btn-3d" type="button">View</button>`;
+      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><button class="btn-3d" type="button">Demo</button>`;
       div.onclick = () => {
         document.querySelectorAll('#exercise-list .ex-item').forEach(el => el.classList.remove('active'));
         switchTab('workout');
-        selectExerciseVisual(m.name, m.cue, m.anim, m.slug, true);
+        selectExerciseVisual(m.name, m.cue, m.anim, m.id, true);
       };
       kmList.appendChild(div);
-
-      const mRow = document.createElement('div');
-      mRow.className = 'media-row';
-      mRow.innerHTML = `<span>${m.name}</span><code class="file-tag">media/${m.slug}.mp4</code>`;
-      mediaChecklist.appendChild(mRow);
     });
 
     function updateStats() {
@@ -1655,6 +1580,7 @@
 
     weekSelect.value = 1;
     renderSessionSelect(); renderTjtSummary(); updateStats(); updateTimerDisplay();
+    updateStageModeUI();
   </script>
 </body>
 </html>
