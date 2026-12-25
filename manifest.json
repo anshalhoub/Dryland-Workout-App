@@ -1,6 +1,6 @@
 {
-  "name": "Dryland Ski Prep · Coach & Tracker",
-  "short_name": "Dryland Ski",
+  "name": "Dryland Snowboard Prep · Coach & Tracker",
+  "short_name": "Dryland Board",
   "description": "7-Week Dryland Ski Prep workout plan with YouTube demos, offline 3D coach, EMOM/TJT/Rest timer, and progress tracker.",
   "start_url": "./index.html",
   "scope": "./",
