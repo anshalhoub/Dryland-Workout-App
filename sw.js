@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dryland-ski-prep-v6';
+const CACHE_NAME = 'dryland-ski-prep-v7';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
