@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Dryland Ski Prep · Video & 3D Coach</title>
+  <title>Dryland Ski Prep · Coach & Tracker</title>
   <script type="importmap">
     {
       "imports": {
@@ -20,7 +20,7 @@
     :root {
       --bg: #080c14;
       --bg-grad: radial-gradient(120% 80% at 50% 0%, #142238 0%, #080c14 55%);
-      --panel: rgba(17, 24, 39, 0.86);
+      --panel: rgba(17, 24, 39, 0.88);
       --panel-solid: #111827;
       --panel-2: #172133;
       --panel-3: #1e293b;
@@ -43,7 +43,7 @@
       background: var(--bg-grad);
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 96px;
+      padding-bottom: 132px;
       min-height: 100vh;
       line-height: 1.4;
     }
@@ -62,7 +62,7 @@
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #38bdf8, #0284c7);
-      display: grid; place-items: center; color: #04101c; font-weight: 900; font-size: 14px;
+      display: grid; place-items: center; color: #04101c; font-weight: 900; font-size: 13px;
       box-shadow: 0 4px 14px rgba(56,189,248,0.28);
       flex-shrink: 0;
     }
@@ -115,7 +115,7 @@
       box-shadow: 0 0 0 3px var(--accent-glow);
     }
     button { cursor: pointer; font-weight: 600; min-height: 40px; }
-    button:active { transform: scale(0.98); }
+    button:active { transform: scale(0.97); }
     button.primary {
       background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #04101c; border: none;
       box-shadow: 0 4px 14px rgba(14,165,233,0.3);
@@ -124,9 +124,20 @@
       background: linear-gradient(135deg, #22c55e, #10b981); color: #03150b; border: none;
       box-shadow: 0 4px 14px rgba(16,185,129,0.28);
     }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
 
-    /* Session Meta Bar */
-    .session-selectors { display: grid; grid-template-columns: 115px 1fr; gap: 8px; margin-bottom: 10px; }
+    /* Session Steppers & Meta Bar */
+    .session-nav-bar {
+      display: grid; grid-template-columns: 38px 104px 1fr 38px; gap: 6px; margin-bottom: 10px;
+    }
+    .step-btn {
+      padding: 0; min-height: 40px; display: grid; place-items: center;
+      font-size: 18px; font-weight: 700; color: var(--text-2);
+    }
+    .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .meta-strip {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
@@ -141,35 +152,129 @@
     .progress-bar-wrap { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
     .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s ease; }
 
-    /* Exercise Cards */
-    .ex-item {
-      border: 1px solid var(--border); background: rgba(23, 33, 51, 0.72);
-      border-radius: 13px; padding: 11px 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      cursor: pointer; transition: all .16s ease;
+    /* Scannable Exercise Blocks with Checkboxes */
+    .ex-block {
+      border: 1px solid var(--border); background: rgba(23, 33, 51, 0.76);
+      border-radius: 14px; padding: 12px; margin-top: 9px;
+      display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
+      transition: all .18s ease;
     }
-    .ex-item:hover { border-color: var(--border-strong); background: var(--panel-2); }
-    .ex-item.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(23,33,51,0.92));
-      box-shadow: 0 0 0 1px rgba(56,189,248,0.25);
+    .ex-block.checked {
+      background: rgba(15, 23, 42, 0.45);
+      border-color: rgba(16, 185, 129, 0.28);
+      opacity: 0.62;
     }
-    .ex-title { font-size: 14px; font-weight: 700; color: var(--text); }
-    .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .ex-block.checked .ex-title { text-decoration: line-through; color: var(--muted); }
+    .block-check {
+      width: 24px; height: 24px; border-radius: 7px; margin-top: 1px;
+      border: 2px solid var(--border-strong); background: rgba(8, 12, 20, 0.55);
+      display: grid; place-items: center; cursor: pointer; padding: 0; min-height: 24px;
+      color: transparent; transition: all .15s ease;
+    }
+    .ex-block.checked .block-check {
+      background: var(--accent-2); border-color: var(--accent-2); color: #03150b;
+    }
+    .ex-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .ex-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
     .ex-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .btn-3d {
-      flex-shrink: 0; padding: 6px 12px; min-height: 32px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
-      background: var(--panel-3); border: 1px solid var(--border-strong); color: var(--text-2);
+    .ex-sublist {
+      margin: 7px 0 0; padding: 0; list-style: none; display: grid; gap: 5px;
     }
-    .ex-item.active .btn-3d { background: var(--accent); color: #04101c; border-color: var(--accent); }
+    .ex-subrow {
+      font-size: 12.5px; color: var(--text-2); line-height: 1.4;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    }
+    .ex-subrow::before {
+      content: "•"; color: var(--accent); font-weight: 900; margin-right: 1px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.01em;
+    }
+    .chip-rd { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .chip-load { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.32); }
+    .chip-rep { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
+
+    .btn-demo {
+      flex-shrink: 0; padding: 5px 11px; min-height: 30px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent);
+    }
     .btn-timer-launch {
-      padding: 6px 10px; min-height: 32px; border-radius: 999px;
+      padding: 5px 10px; min-height: 30px; border-radius: 999px;
       font-size: 11px; font-weight: 700;
       background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399;
     }
 
-    /* Mode Switcher & Stage */
+    /* Rest Day Recovery Card */
+    .rest-card {
+      margin-top: 10px; padding: 24px 18px; border-radius: 14px; text-align: center;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .rest-icon {
+      width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%;
+      background: rgba(16, 185, 129, 0.18); color: #34d399;
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .rest-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 6px; }
+    .rest-body { font-size: 13px; color: var(--text-2); max-width: 420px; margin: 0 auto; }
+
+    /* Collapsible Session Log */
+    .log-accordion-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: transparent; border: none; padding: 0; min-height: 36px; text-align: left;
+    }
+    .log-summary-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .log-summary-pill.done {
+      background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #34d399;
+    }
+    .log-body { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* Key Moves List */
+    .km-item {
+      border: 1px solid var(--border); background: rgba(23, 33, 51, 0.72);
+      border-radius: 13px; padding: 11px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      cursor: pointer;
+    }
+    .km-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Bottom Sheet (Demo Drawer) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 7, 13, 0.74); backdrop-filter: blur(6px);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .22s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-panel {
+      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      background: #0d1422; border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(100%); transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.55);
+    }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    .sheet-handle {
+      width: 40px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.35);
+      margin: 0 auto 12px;
+    }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+    }
+    .sheet-close {
+      width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 999px;
+      display: grid; place-items: center; font-size: 16px; color: var(--text-2); flex-shrink: 0;
+    }
+
+    /* Mode Switcher & Stage inside Drawer */
     .stage-mode-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 10px; flex-wrap: wrap;
@@ -181,49 +286,35 @@
       border: 1px solid rgba(239, 68, 68, 0.3);
       border-radius: 999px; padding: 6px 11px;
     }
-    .yt-link-btn:hover { background: rgba(239, 68, 68, 0.22); }
-
     .toolbar-4 {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
     }
     .tool-btn {
       padding: 7px 4px; min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700;
       background: var(--panel-2); border: 1px solid var(--border); color: var(--text-2);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tool-btn.active {
       background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent);
     }
-
     #viewer-wrap {
-      position: relative; height: 320px; border-radius: 14px; overflow: hidden;
+      position: relative; height: 300px; border-radius: 14px; overflow: hidden;
       background: radial-gradient(circle at 50% 35%, #182740 0%, #070b12 85%);
-      border: 1px solid var(--border-strong);
-      touch-action: none;
+      border: 1px solid var(--border-strong); touch-action: none;
     }
-    #viewer-wrap.yt-mode {
-      height: auto; aspect-ratio: 16 / 9; background: #000;
-    }
-    #yt-frame {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      border: 0; z-index: 6; display: none; background: #000;
-    }
+    #viewer-wrap.yt-mode { height: auto; aspect-ratio: 16 / 9; background: #000; }
+    #yt-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 6; display: none; background: #000; }
     #viewer-wrap canvas { display: block; width: 100%; height: 100%; }
     #fallback-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 1; }
     #viewer-badge {
       position: absolute; top: 10px; left: 10px; z-index: 4;
-      background: rgba(8, 12, 20, 0.84); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text);
-      pointer-events: none;
+      background: rgba(8, 12, 20, 0.84); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text); pointer-events: none;
     }
     #muscle-legend {
       position: absolute; top: 10px; right: 10px; z-index: 4;
       display: flex; gap: 8px; align-items: center;
-      background: rgba(8, 12, 20, 0.84); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 4px 10px; font-size: 10px; font-weight: 600; color: var(--text-2);
-      pointer-events: none;
+      background: rgba(8, 12, 20, 0.84); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; font-weight: 600; color: var(--text-2); pointer-events: none;
     }
     .dot-p, .dot-s { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
     .dot-p { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
@@ -234,20 +325,15 @@
       background: rgba(8, 12, 20, 0.84); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 10px; pointer-events: none;
     }
-
     .phase-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .phase-btn {
       font-size: 11px; font-weight: 700; padding: 8px 4px; min-height: 34px; border-radius: 10px;
       background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
     }
-    .phase-btn.active {
-      border-color: var(--accent); color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-    }
-
+    .phase-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.14); }
     .coach-box {
       margin-top: 12px; padding: 12px 14px; border-radius: 13px;
-      background: rgba(11, 18, 30, 0.85); border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
       font-size: 12.5px; line-height: 1.5;
     }
     .coach-box-head {
@@ -258,9 +344,7 @@
       padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
       background: var(--panel-3); color: var(--text-2); border: 1px solid var(--border);
     }
-    .engine-pill.yt {
-      background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);
-    }
+    .engine-pill.yt { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
     .coach-box ol { margin: 0 0 0 18px; padding: 0; color: var(--text-2); }
     .coach-box li { margin-bottom: 4px; }
     .coach-mistake {
@@ -269,32 +353,85 @@
       font-size: 12px; color: #fcd34d;
     }
 
-    /* Tap-Friendly RPE Strip */
-    .rpe-strip {
-      display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px;
+    /* Timer Visual Ring */
+    .timer-ring-wrap {
+      position: relative; width: 210px; height: 210px; margin: 16px auto 12px;
+      display: grid; place-items: center;
     }
+    .timer-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-ring-track { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 10; }
+    .timer-ring-prog {
+      fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+    .timer-ring-center { text-align: center; z-index: 2; }
+    .timer-big { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
+    .timer-target-pill {
+      display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Floating Mini-Timer Bar */
+    #mini-timer {
+      position: fixed; left: 12px; right: 12px; bottom: calc(68px + env(safe-area-inset-bottom));
+      max-width: 520px; margin: 0 auto; z-index: 35;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid var(--accent); border-radius: 999px;
+      padding: 7px 10px 7px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+    .mini-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2);
+      box-shadow: 0 0 8px var(--accent-2); flex-shrink: 0;
+    }
+    .mini-time { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mini-btn {
+      padding: 5px 12px; min-height: 30px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--accent); color: #04101c; border: none;
+    }
+
+    /* Custom Dark Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(4, 7, 13, 0.76); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 400px; background: #111827;
+      border: 1px solid var(--border-strong); border-radius: 18px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    #toast {
+      position: fixed; left: 50%; top: 72px; transform: translateX(-50%) translateY(-12px);
+      z-index: 90; background: #0f172a; color: var(--text);
+      border: 1px solid var(--accent-2); border-radius: 999px;
+      padding: 8px 16px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* RPE & Stats */
+    .rpe-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px; }
     .rpe-btn {
       padding: 8px 0; min-height: 36px; border-radius: 8px; font-size: 12px; font-weight: 700;
       background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
     }
-    .rpe-btn.active {
-      background: var(--accent); color: #04101c; border-color: var(--accent);
-      box-shadow: 0 2px 8px rgba(56,189,248,0.35);
-    }
-
-    /* Progress Stats */
+    .rpe-btn.active { background: var(--accent); color: #04101c; border-color: var(--accent); }
     .stat-tile {
       background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; text-align: center;
     }
-    .stat-val { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
     .tjt-bars { display: grid; gap: 8px; margin-top: 12px; }
     .tjt-bar-row { display: grid; grid-template-columns: 78px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; }
     .tjt-bar-track { height: 10px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
     .tjt-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); border-radius: 999px; transition: width .3s ease; }
 
-    /* Log & Timer */
     .done-pill {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--panel-2); border: 1px solid var(--border);
@@ -302,7 +439,6 @@
       color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0;
     }
     .done-pill input { width: 18px; height: 18px; accent-color: var(--accent-2); margin: 0; padding: 0; }
-    .timer-big { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
     .status-note { font-size: 12px; font-weight: 600; color: var(--accent-2); min-height: 16px; }
     .wake-badge {
       font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
@@ -337,12 +473,14 @@
   </style>
 </head>
 <body>
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <header>
     <div class="brand">
       <div class="brand-icon">SKI</div>
       <div>
         <h1>Dryland Ski Prep</h1>
-        <div class="sub">7-Week Plan · Video &amp; 3D Coach</div>
+        <div class="sub">7-Week Plan · Coach &amp; Log</div>
       </div>
     </div>
     <div class="seg-toggle" role="group" aria-label="Load preset">
@@ -354,10 +492,13 @@
   <main>
     <section id="tab-workout" class="grid">
       <div class="card">
-        <div class="session-selectors">
+        <div class="session-nav-bar">
+          <button id="prev-sess-btn" class="step-btn" type="button" aria-label="Previous session">‹</button>
           <select id="week-select" aria-label="Week"></select>
           <select id="session-select" aria-label="Session"></select>
+          <button id="next-sess-btn" class="step-btn" type="button" aria-label="Next session">›</button>
         </div>
+
         <div class="meta-strip">
           <div class="badge-emom" id="emom-target-pill">EMOM: -- reps</div>
           <div class="progress-meta">
@@ -370,108 +511,50 @@
             </div>
           </div>
         </div>
-        <div class="sub" id="session-focus" style="margin-bottom:6px;"></div>
+        <div class="sub" id="session-focus" style="margin-bottom:4px;"></div>
         <div id="exercise-list"></div>
       </div>
 
-      <div class="card" id="coach-card">
-        <div class="card-header" style="margin-bottom:10px;">
+      <!-- Collapsible Session Log -->
+      <div class="card">
+        <button id="log-accordion-btn" class="log-accordion-btn" type="button" aria-expanded="false">
           <div>
-            <div class="ex-title" id="active-ex-name" style="font-size:16px;">Select an exercise</div>
-            <div class="ex-meta" id="active-ex-cue">Watch the exercise demo or switch to the offline 3D coach</div>
-          </div>
-        </div>
-
-        <div class="stage-mode-bar">
-          <div class="seg-toggle" role="group" aria-label="Visual coach mode">
-            <button id="mode-yt-btn" class="active" type="button">YouTube Demo</button>
-            <button id="mode-3d-btn" type="button">3D Coach</button>
+            <div class="section-title">Log &amp; Finish Session</div>
+            <div class="sub" id="log-accordion-sub">Tap to record time, RPE, loads &amp; mark done</div>
           </div>
           <div class="row" style="gap:6px;">
-            <button id="edit-yt-btn" class="pill" type="button" style="padding:5px 10px; min-height:30px; font-size:11px;">Edit Video</button>
-            <a id="yt-external-link" class="yt-link-btn" href="https://www.youtube.com/watch?v=zrQN3qOIy44" target="_blank" rel="noopener noreferrer">
-              YouTube ↗
-            </a>
+            <span id="log-summary-pill" class="log-summary-pill">Open</span>
+            <span id="log-chevron" style="color:var(--muted); font-size:14px;">▾</span>
           </div>
-        </div>
+        </button>
 
-        <div class="toolbar-4 hidden" id="toolbar-3d">
-          <button id="toggle-guides-btn" class="tool-btn active">Guides: ON</button>
-          <button id="toggle-speed-btn" class="tool-btn">1× Speed</button>
-          <button id="reset-cam-btn" class="tool-btn">Reset View</button>
-          <button id="toggle-anim-btn" class="tool-btn">Pause</button>
-        </div>
-
-        <div id="viewer-wrap" class="yt-mode">
-          <iframe
-            id="yt-frame"
-            title="Exercise demonstration video"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
-          <div id="viewer-badge" class="hidden">Loading…</div>
-          <div id="muscle-legend" class="hidden"><span><i class="dot-p"></i>Primary</span><span><i class="dot-s"></i>Secondary</span></div>
-          <canvas id="fallback-canvas"></canvas>
-          <div id="viewer-fallback" class="hidden">Loading 3D coach…</div>
-        </div>
-
-        <div class="phase-strip hidden" id="phase-strip-3d" aria-label="Rep phase selector">
-          <button class="phase-btn active" data-phase="0">1. Setup</button>
-          <button class="phase-btn" data-phase="1">2. Load</button>
-          <button class="phase-btn" data-phase="2">3. Drive</button>
-          <button class="phase-btn" data-phase="3">4. Reset</button>
-        </div>
-
-        <div class="coach-box">
-          <div class="coach-box-head">
-            <span>How to Do It (Beginner Steps)</span>
-            <span id="coach-engine-tag" class="engine-pill yt">YouTube Demo</span>
+        <div id="log-body" class="log-body hidden">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <span class="sub">Session Details</span>
+            <button id="quick-fill-btn" class="pill" type="button" style="min-height:30px; font-size:11px;">Quick-Fill Loads</button>
           </div>
-          <ol id="coach-steps"></ol>
-          <div class="coach-mistake" id="coach-mistake"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="section-title">Session Log</h2>
-            <span class="status-note" id="save-status" aria-live="polite"></span>
+          <div class="grid-2">
+            <label>Date <input type="date" id="log-date" /></label>
+            <label>Time (min) <input type="number" id="log-time" placeholder="45" /></label>
           </div>
-          <button id="quick-fill-btn" class="pill" type="button" style="min-height:32px; font-size:11px;">Quick-Fill Loads</button>
-        </div>
-        <div class="grid-2">
-          <label>Date <input type="date" id="log-date" /></label>
-          <label>Time (min) <input type="number" id="log-time" placeholder="45" /></label>
-        </div>
-        <div style="margin-top:10px;">
-          <label>RPE (1–10) — Tap to rate</label>
-          <input type="hidden" id="log-rpe" />
-          <div class="rpe-strip" id="rpe-strip"></div>
-        </div>
-        <label style="margin-top:10px;">Loads / TJT Reps <input type="text" id="log-loads" placeholder="60#, 25# DBs, 14/min" /></label>
-        <label style="margin-top:10px;">Notes / Mobility <textarea id="log-notes" rows="2" placeholder="Legs, walk/mobility, scaling..."></textarea></label>
-        <div class="row" style="margin-top:12px; justify-content:space-between;">
-          <label class="done-pill">
-            <input type="checkbox" id="log-done" /> Mark Session Done
-          </label>
-          <button class="success" id="save-log-btn" style="padding:10px 20px;">Save Log</button>
+          <div style="margin-top:10px;">
+            <label>RPE (1–10) — Tap to rate</label>
+            <input type="hidden" id="log-rpe" />
+            <div class="rpe-strip" id="rpe-strip"></div>
+          </div>
+          <label style="margin-top:10px;">Loads / TJT Reps <input type="text" id="log-loads" placeholder="60#, 25# DBs, 14/min" /></label>
+          <label style="margin-top:10px;">Notes / Mobility <textarea id="log-notes" rows="2" placeholder="Legs, walk/mobility, scaling..."></textarea></label>
+          <div class="row" style="margin-top:12px; justify-content:space-between;">
+            <label class="done-pill">
+              <input type="checkbox" id="log-done" /> Mark Session Done
+            </label>
+            <button class="success" id="save-log-btn" style="padding:10px 20px;">Save Log</button>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="tab-timers" class="grid hidden">
-      <div class="card">
-        <h2 class="section-title" style="margin-bottom:10px;">TJT Max Records (2-Min Assessment)</h2>
-        <div class="grid-2">
-          <label>Session 1 Max (Wks 1–3) <input type="number" id="tjt-s1" min="0" /></label>
-          <label>Session 16 Max (Wks 4–6) <input type="number" id="tjt-s16" min="0" /></label>
-          <label>Session 31 Max (Wk 7) <input type="number" id="tjt-s31" min="0" /></label>
-        </div>
-        <div class="sub" id="tjt-calc-summary" style="margin-top:10px;"></div>
-      </div>
-
       <div class="card">
         <div class="card-header">
           <div class="row" style="gap:8px;">
@@ -482,6 +565,7 @@
             <input type="checkbox" id="sound-toggle" checked /> Beeps
           </label>
         </div>
+
         <div class="grid-2">
           <label>Mode
             <select id="timer-mode">
@@ -491,21 +575,38 @@
           </label>
           <label>Rounds (EMOM) <input type="number" id="timer-rounds" value="20" min="1" max="40" /></label>
         </div>
-        <div class="row" style="justify-content:space-between; margin-top:16px;">
-          <div>
+
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring-svg" viewBox="0 0 200 200">
+            <circle class="timer-ring-track" cx="100" cy="100" r="88" />
+            <circle id="timer-ring-prog" class="timer-ring-prog" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="0" />
+          </svg>
+          <div class="timer-ring-center">
             <div class="timer-big" id="timer-display" aria-live="polite">01:00</div>
             <div class="sub" id="timer-round-label" style="margin-top:4px;">Round 1 / 20</div>
-          </div>
-          <div class="row">
-            <button class="primary" id="timer-start-btn" style="padding:10px 22px;">Start</button>
-            <button id="timer-reset-btn">Reset</button>
+            <div class="timer-target-pill" id="timer-target-reps">Target: -- reps/min</div>
           </div>
         </div>
-        <div class="row" style="margin-top:14px;">
-          <input type="number" id="tjt-test-reps" min="0" placeholder="2-min TJT reps" style="max-width:160px;" />
-          <button class="pill" id="apply-tjt-btn">Save 120s Reps to Log</button>
-          <span class="status-note" id="timer-status" aria-live="polite"></span>
+
+        <div class="row" style="justify-content:center; gap:10px;">
+          <button class="primary" id="timer-start-btn" style="padding:10px 30px;">Start</button>
+          <button id="timer-reset-btn" style="padding:10px 20px;">Reset</button>
         </div>
+
+        <div class="row" style="margin-top:16px; justify-content:center;">
+          <input type="number" id="tjt-test-reps" min="0" placeholder="2-min TJT reps" style="max-width:155px;" />
+          <button class="pill" id="apply-tjt-btn">Save 120s Reps</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom:10px;">TJT Max Records (2-Min Assessment)</h2>
+        <div class="grid-2">
+          <label>Session 1 Max (Wks 1–3) <input type="number" id="tjt-s1" min="0" /></label>
+          <label>Session 16 Max (Wks 4–6) <input type="number" id="tjt-s16" min="0" /></label>
+          <label>Session 31 Max (Wk 7) <input type="number" id="tjt-s31" min="0" /></label>
+        </div>
+        <div class="sub" id="tjt-calc-summary" style="margin-top:10px;"></div>
       </div>
     </section>
 
@@ -514,7 +615,7 @@
         <div class="card-header" style="margin-bottom:6px;">
           <div>
             <h2 class="section-title">Key Moves &amp; Counting Rules</h2>
-            <div class="sub">Tap a move to watch its YouTube demo · Tap Edit to swap any video URL</div>
+            <div class="sub">Tap any move to open the slide-up Demo Drawer</div>
           </div>
         </div>
         <div id="key-moves-list"></div>
@@ -551,10 +652,113 @@
           <button id="import-btn">Import JSON</button>
           <input type="file" id="import-file" accept=".json" class="hidden" />
         </div>
-        <div class="status-note" id="backup-status" style="margin-top:10px;" aria-live="polite"></div>
       </div>
     </section>
   </main>
+
+  <!-- Floating Mini-Timer Bar -->
+  <div id="mini-timer" class="hidden" role="button" tabindex="0" aria-label="Return to active timer">
+    <div class="row" style="gap:8px;">
+      <span class="mini-dot" id="mini-dot"></span>
+      <span class="mini-time" id="mini-time">01:00</span>
+      <span class="sub" id="mini-label">Rd 1/20</span>
+    </div>
+    <button id="mini-toggle-btn" class="mini-btn" type="button">Pause</button>
+  </div>
+
+  <!-- Slide-Up Demo Coach Bottom Sheet -->
+  <div id="demo-sheet" class="sheet-backdrop" aria-hidden="true">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="active-ex-name">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="ex-title" id="active-ex-name" style="font-size:16px;">Exercise Demo</div>
+          <div class="sub" id="active-ex-cue" style="margin-top:2px;"></div>
+        </div>
+        <button id="sheet-close-btn" class="sheet-close" type="button" aria-label="Close demo">✕</button>
+      </div>
+
+      <div class="stage-mode-bar">
+        <div class="seg-toggle" role="group" aria-label="Visual coach mode">
+          <button id="mode-yt-btn" class="active" type="button">YouTube Demo</button>
+          <button id="mode-3d-btn" type="button">3D Coach</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button id="edit-yt-btn" class="pill" type="button" style="padding:5px 10px; min-height:30px; font-size:11px;">Edit Video</button>
+          <a id="yt-external-link" class="yt-link-btn" href="https://www.youtube.com/watch?v=zrQN3qOIy44" target="_blank" rel="noopener noreferrer">
+            YouTube ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="toolbar-4 hidden" id="toolbar-3d">
+        <button id="toggle-guides-btn" class="tool-btn active">Guides: ON</button>
+        <button id="toggle-speed-btn" class="tool-btn">1× Speed</button>
+        <button id="reset-cam-btn" class="tool-btn">Reset View</button>
+        <button id="toggle-anim-btn" class="tool-btn">Pause</button>
+      </div>
+
+      <div id="viewer-wrap" class="yt-mode">
+        <iframe
+          id="yt-frame"
+          title="Exercise demonstration video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen>
+        </iframe>
+        <div id="viewer-badge" class="hidden">Loading…</div>
+        <div id="muscle-legend" class="hidden"><span><i class="dot-p"></i>Primary</span><span><i class="dot-s"></i>Secondary</span></div>
+        <canvas id="fallback-canvas"></canvas>
+        <div id="viewer-fallback" class="hidden">Loading 3D coach…</div>
+      </div>
+
+      <div class="phase-strip hidden" id="phase-strip-3d" aria-label="Rep phase selector">
+        <button class="phase-btn active" data-phase="0">1. Setup</button>
+        <button class="phase-btn" data-phase="1">2. Load</button>
+        <button class="phase-btn" data-phase="2">3. Drive</button>
+        <button class="phase-btn" data-phase="3">4. Reset</button>
+      </div>
+
+      <div class="coach-box">
+        <div class="coach-box-head">
+          <span>How to Do It (Beginner Steps)</span>
+          <span id="coach-engine-tag" class="engine-pill yt">YouTube Demo</span>
+        </div>
+        <ol id="coach-steps"></ol>
+        <div class="coach-mistake" id="coach-mistake"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Dark Modal: Edit Video URL -->
+  <div id="edit-video-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="section-title" id="edit-modal-title" style="margin-bottom:6px;">Custom YouTube Demo</h3>
+      <div class="sub" style="margin-bottom:12px;">Paste any YouTube link or 11-character video ID.</div>
+      <label>YouTube URL or Video ID
+        <input type="text" id="edit-video-input" placeholder="https://www.youtube.com/watch?v=..." />
+      </label>
+      <div class="row" style="justify-content:space-between; margin-top:14px;">
+        <button id="edit-video-reset" class="danger" type="button" style="min-height:36px; font-size:12px;">Reset Default</button>
+        <div class="row">
+          <button id="edit-video-cancel" type="button" style="min-height:36px; font-size:12px;">Cancel</button>
+          <button id="edit-video-save" class="primary" type="button" style="min-height:36px; font-size:12px;">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Dark Modal: Confirm Action -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="section-title" id="confirm-title" style="margin-bottom:6px;">Reset Timer?</h3>
+      <div class="sub" id="confirm-body" style="margin-bottom:14px;">Your current round progress will be cleared.</div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="confirm-cancel" type="button" style="min-height:36px; font-size:12px;">Cancel</button>
+        <button id="confirm-ok" class="danger" type="button" style="min-height:36px; font-size:12px;">Reset</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="bottom">
     <button class="active" data-tab="workout">
@@ -576,10 +780,37 @@
   </nav>
 
   <script type="module">
-    // Register PWA Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+
+    // --- HAPTIC & TOAST HELPERS ---
+    function haptic(pattern = 15) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch {}
+      }
+    }
+    let toastTimer = null;
+    const toastEl = document.getElementById('toast');
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    // --- CONFIRM MODAL HELPER ---
+    const confirmModal = document.getElementById('confirm-modal');
+    let confirmResolver = null;
+    function askConfirm(title, body, okLabel = 'Confirm') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-body').textContent = body;
+      document.getElementById('confirm-ok').textContent = okLabel;
+      confirmModal.classList.remove('hidden');
+      return new Promise(resolve => { confirmResolver = resolve; });
+    }
+    document.getElementById('confirm-cancel').onclick = () => { confirmModal.classList.add('hidden'); confirmResolver?.(false); };
+    document.getElementById('confirm-ok').onclick = () => { confirmModal.classList.add('hidden'); haptic(25); confirmResolver?.(true); };
 
     const ANIM_GUIDES = {
       squat: {
@@ -751,7 +982,6 @@
       const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
       return match ? match[1] : null;
     }
-
     function getYtIdForMove(moveId) {
       return state.customVideos[moveId] || MOVE_BY_ID[moveId]?.ytId || 'zrQN3qOIy44';
     }
@@ -763,6 +993,19 @@
         .replace(/15\/25#/g, isWomen ? '15#' : '25#')
         .replace(/2\/5x/gi, isWomen ? '2x' : '5x')
         .replace(/3\/6x/gi, isWomen ? '3x' : '6x');
+    }
+
+    // Parse dense workout strings into structured sub-rows with high-contrast badges
+    function formatSubRowsHtml(desc) {
+      const formatted = fmtLoad(desc);
+      const parts = formatted.split(/\s*·\s*/).filter(Boolean);
+      return parts.map(part => {
+        const highlighted = part
+          .replace(/\b(\d+\s*rds?:|\d+-rd\s+Grind:)/gi, '<span class="chip chip-rd">$1</span>')
+          .replace(/\b(\d+#(?:\s*DBs)?)/g, '<span class="chip chip-load">$1</span>')
+          .replace(/\b(\d+x)\b/gi, '<span class="chip chip-rep">$1</span>');
+        return `<li class="ex-subrow"><span>${highlighted}</span></li>`;
+      }).join('');
     }
 
     function emomBonusForWeek(week) {
@@ -831,8 +1074,8 @@
           ['Easy Cardio', runDist, 'lunge', 'low_back_lunge', null],
           ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll', 'foam_roll', null]
         ]},
-        { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, focus: week === 7 ? 'TOTAL REST' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: week === 7
-          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll', null]]
+        { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: week === 7
+          ? []
           : [
               ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt', null],
               ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: emomRds }],
@@ -840,8 +1083,8 @@
               ['Hamstrings', hamA, 'bridge', hamMove, null]
             ]
         },
-        { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, focus: week === 7 ? 'TOTAL REST' : 'Eccentric leg strength, upper body, chassis integrity', items: week === 7
-          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll', null]]
+        { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : 'Eccentric leg strength, upper body, chassis integrity', items: week === 7
+          ? []
           : [
               ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster', null],
               ['Blasters', eccBlock, 'squat', eccMove, null],
@@ -852,7 +1095,8 @@
       ];
     }
 
-    // --- STAGE CONTROLLER: YOUTUBE DEMO + OFFLINE 3D/2D COACH ---
+    // --- BOTTOM SHEET (DEMO DRAWER) & STAGE CONTROLLER ---
+    const demoSheet = document.getElementById('demo-sheet');
     const wrap = document.getElementById('viewer-wrap');
     const ytFrame = document.getElementById('yt-frame');
     const ytExternalLink = document.getElementById('yt-external-link');
@@ -872,7 +1116,34 @@
     let currentAnim = 'boxJump', currentMoveId = 'tjt', currentYtId = getYtIdForMove('tjt');
     let animPaused = Boolean(state.animPaused), showGuides = Boolean(state.showGuides);
     let playbackSpeed = 1, frozenPhase = null, resetCameraFn = () => {}, frameForAnimFn = () => {}, clockT = 0;
-    let has3D = false, lastLoadedYtId = '';
+    let has3D = false, sheetOpen = false;
+
+    function openDemoSheet(name, cue, anim, moveId) {
+      haptic(12);
+      const move = MOVE_BY_ID[moveId];
+      currentMoveId = moveId || 'tjt';
+      currentAnim = anim || move?.anim || 'squat';
+      currentYtId = getYtIdForMove(currentMoveId);
+      frozenPhase = null;
+      clockT = 0;
+      document.getElementById('active-ex-name').textContent = name;
+      document.getElementById('active-ex-cue').textContent = cue;
+      updateCoachBox(currentAnim);
+      sheetOpen = true;
+      demoSheet.classList.add('open');
+      demoSheet.setAttribute('aria-hidden', 'false');
+      updateStageModeUI();
+    }
+
+    function closeDemoSheet() {
+      sheetOpen = false;
+      demoSheet.classList.remove('open');
+      demoSheet.setAttribute('aria-hidden', 'true');
+      ytFrame.src = 'about:blank';
+    }
+    document.getElementById('sheet-close-btn').onclick = closeDemoSheet;
+    demoSheet.onclick = (e) => { if (e.target === demoSheet) closeDemoSheet(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeDemoSheet(); });
 
     function updateStageModeUI() {
       const isYt = visualMode === 'yt';
@@ -889,13 +1160,15 @@
       if (!isYt && !has3D) fallbackEl.classList.remove('hidden');
       else fallbackEl.classList.add('hidden');
 
+      ytExternalLink.href = `https://www.youtube.com/watch?v=${currentYtId}`;
       if (isYt) {
         engineTag.textContent = state.customVideos[currentMoveId] ? 'Custom YouTube' : 'YouTube Demo';
         engineTag.classList.add('yt');
-        loadYouTubeEmbed(currentYtId);
+        if (sheetOpen) {
+          ytFrame.src = `https://www.youtube-nocookie.com/embed/${currentYtId}?rel=0&modestbranding=1&playsinline=1`;
+        }
       } else {
         ytFrame.src = 'about:blank';
-        lastLoadedYtId = '';
         engineTag.textContent = has3D ? 'Interactive 3D' : '2D Offline Coach';
         engineTag.classList.remove('yt');
         frameForAnimFn(currentAnim);
@@ -903,42 +1176,41 @@
       }
     }
 
-    function loadYouTubeEmbed(ytId, force = false) {
-      if (!ytId) return;
-      ytExternalLink.href = `https://www.youtube.com/watch?v=${ytId}`;
-      if (visualMode !== 'yt') return;
-      if (!force && lastLoadedYtId === ytId) return;
-      lastLoadedYtId = ytId;
-      ytFrame.src = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
-    }
+    // --- CUSTOM DARK EDIT VIDEO MODAL ---
+    const editModal = document.getElementById('edit-video-modal');
+    const editInput = document.getElementById('edit-video-input');
+    let editingMoveId = null;
 
-    function promptEditVideo(moveId) {
+    function openEditVideoModal(moveId) {
+      editingMoveId = moveId;
       const move = MOVE_BY_ID[moveId];
-      const current = getYtIdForMove(moveId);
-      const ans = window.prompt(
-        `Paste a YouTube URL or 11-character video ID for "${move?.name || moveId}".\nLeave blank to reset to default.`,
-        `https://www.youtube.com/watch?v=${current}`
-      );
-      if (ans === null) return;
-      if (ans.trim() === '') {
-        delete state.customVideos[moveId];
-      } else {
-        const parsed = extractYouTubeId(ans);
-        if (!parsed) {
-          window.alert('Could not find a valid YouTube video ID in that link.');
-          return;
-        }
-        state.customVideos[moveId] = parsed;
-      }
-      saveState();
-      if (currentMoveId === moveId) {
-        currentYtId = getYtIdForMove(moveId);
-        loadYouTubeEmbed(currentYtId, true);
-        updateStageModeUI();
-      }
+      document.getElementById('edit-modal-title').textContent = `Video: ${move?.name || moveId}`;
+      editInput.value = `https://www.youtube.com/watch?v=${getYtIdForMove(moveId)}`;
+      editModal.classList.remove('hidden');
+      setTimeout(() => editInput.focus(), 50);
     }
+    document.getElementById('edit-video-cancel').onclick = () => editModal.classList.add('hidden');
+    document.getElementById('edit-video-reset').onclick = () => {
+      if (!editingMoveId) return;
+      delete state.customVideos[editingMoveId];
+      saveState();
+      editModal.classList.add('hidden');
+      if (currentMoveId === editingMoveId) { currentYtId = getYtIdForMove(editingMoveId); updateStageModeUI(); }
+      showToast('Reset to default demo');
+    };
+    document.getElementById('edit-video-save').onclick = () => {
+      if (!editingMoveId) return;
+      const parsed = extractYouTubeId(editInput.value);
+      if (!parsed) { showToast('Invalid YouTube URL or ID'); return; }
+      state.customVideos[editingMoveId] = parsed;
+      saveState();
+      editModal.classList.add('hidden');
+      if (currentMoveId === editingMoveId) { currentYtId = parsed; updateStageModeUI(); }
+      haptic(18);
+      showToast('Custom video saved ✓');
+    };
 
-    editYtBtn.onclick = () => promptEditVideo(currentMoveId);
+    editYtBtn.onclick = () => openEditVideoModal(currentMoveId);
     modeYtBtn.onclick = () => { visualMode = 'yt'; state.visualMode = 'yt'; saveState(); updateStageModeUI(); };
     mode3dBtn.onclick = () => { visualMode = '3d'; state.visualMode = '3d'; saveState(); updateStageModeUI(); };
 
@@ -948,11 +1220,9 @@
       document.getElementById('coach-mistake').textContent = g.mistake;
       phaseBtns.forEach((b, i) => { b.textContent = g.phases[i] || `${i + 1}. Phase`; });
     }
-
     function syncPhaseUI(phaseIdx) {
       phaseBtns.forEach((b, i) => b.classList.toggle('active', i === phaseIdx));
     }
-
     phaseBtns.forEach(btn => {
       btn.onclick = () => {
         const idx = Number(btn.dataset.phase);
@@ -962,44 +1232,15 @@
         updateViewerBadge();
       };
     });
-
     function updateViewerBadge() {
       const g = ANIM_GUIDES[currentAnim] || ANIM_GUIDES.squat;
       const tag = frozenPhase !== null ? `Frozen · ${g.phases[frozenPhase]}` : (animPaused ? 'Paused' : `${playbackSpeed}×`);
       badge.textContent = `${g.label} · ${tag}`;
     }
 
-    function selectExerciseVisual(name, cue, anim, moveId, shouldScroll = false) {
-      const move = MOVE_BY_ID[moveId];
-      currentMoveId = moveId || 'tjt';
-      currentAnim = anim || move?.anim || 'squat';
-      currentYtId = getYtIdForMove(currentMoveId);
-      frozenPhase = null;
-      clockT = 0;
-      document.getElementById('active-ex-name').textContent = name;
-      document.getElementById('active-ex-cue').textContent = cue;
-      updateCoachBox(currentAnim);
-      updateViewerBadge();
-      if (visualMode === 'yt') {
-        engineTag.textContent = state.customVideos[currentMoveId] ? 'Custom YouTube' : 'YouTube Demo';
-        loadYouTubeEmbed(currentYtId);
-      } else {
-        ytExternalLink.href = `https://www.youtube.com/watch?v=${currentYtId}`;
-        frameForAnimFn(currentAnim);
-      }
-      if (shouldScroll) {
-        document.getElementById('coach-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-
-    // Complete 2D Articulated Fallback for ALL 11 Animations (Offline-Proof)
+    // --- OFFLINE 2D FALLBACK ---
     function startFallback2D() {
       has3D = false;
-      if (visualMode === '3d') {
-        engineTag.textContent = '2D Offline Coach';
-        fallbackEl.textContent = 'Offline 2D Coach active';
-        fallbackEl.classList.remove('hidden');
-      }
       fallbackCanvas.style.display = 'block';
       const ctx = fallbackCanvas.getContext('2d');
       function resize() {
@@ -1010,36 +1251,27 @@
       }
       resize();
       new ResizeObserver(resize).observe(wrap);
-
       function seg(x1, y1, x2, y2, color, width) {
         ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       }
-
       (function draw2D() {
         requestAnimationFrame(draw2D);
-        if (visualMode === 'yt') return;
+        if (!sheetOpen || visualMode === 'yt') return;
         if (!animPaused && frozenPhase === null) clockT = (clockT + 0.0055 * playbackSpeed) % 1;
-        const p = clockT;
-        const pIdx = Math.floor(p * 4) % 4;
+        const p = clockT, pIdx = Math.floor(p * 4) % 4;
         if (frozenPhase === null) syncPhaseUI(pIdx);
-
         const w = wrap.clientWidth, h = wrap.clientHeight;
         ctx.clearRect(0, 0, w, h);
-        const floorY = h - 54, cx = w * 0.5;
+        const floorY = h - 48, cx = w * 0.5;
         ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(24, floorY); ctx.lineTo(w - 24, floorY); ctx.stroke();
-
         if (showGuides) {
           ctx.strokeStyle = 'rgba(245,158,11,0.35)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(cx, 36); ctx.lineTo(cx, floorY); ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(cx, 32); ctx.lineTo(cx, floorY); ctx.stroke(); ctx.setLineDash([]);
         }
-
-        const wave = Math.sin(p * Math.PI * 2);
-        const k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
+        const wave = Math.sin(p * Math.PI * 2), k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
         const PRI = '#38bdf8', SEC = '#f59e0b', BODY = '#cbd5e1', DARK = '#475569';
-
         if (currentAnim === 'boxJump') {
           ctx.fillStyle = '#334155'; ctx.fillRect(cx + 22, floorY - 46, 66, 46);
           const hop = p > 0.2 && p < 0.75 ? Math.sin(((p - 0.2) / 0.55) * Math.PI) : 0;
@@ -1050,96 +1282,37 @@
           seg(x, hipY, x + 6, shY, BODY, 10);
           seg(x + 6, shY, x + 24 * hop - 14 * (1 - hop), shY + 24 - 38 * hop, SEC, 7);
           ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(x + 8, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'plankRow') {
+        } else if (currentAnim === 'plankRow' || currentAnim === 'manMaker') {
           const push = p < 0.4 ? Math.sin((p / 0.4) * Math.PI) : 0;
           const row = p >= 0.4 ? Math.sin(((p - 0.4) / 0.6) * Math.PI * 2) : 0;
-          const footX = cx - 86, shX = cx + 48, shY = floorY - 46 + push * 22, hipX = cx - 18, hipY = floorY - 34 + push * 10;
-          seg(footX, floorY - 4, hipX, hipY, BODY, 8);
-          seg(hipX, hipY, shX, shY, SEC, 10);
+          const shX = cx + 48, shY = floorY - 46 + push * 22;
+          seg(cx - 82, floorY - 4, cx - 16, floorY - 34 + push * 10, BODY, 8);
+          seg(cx - 16, floorY - 34 + push * 10, shX, shY, SEC, 10);
           seg(shX, shY, shX + 6, floorY - 6, DARK, 7);
-          const elY = shY + 18 - Math.max(0, row) * 36;
-          seg(shX, shY, shX - 10, elY, PRI, 8);
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(shX - 16, elY + 16, 16, 8);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 20, shY - 8, 11, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'manMaker') {
-          if (p < 0.5) {
-            const sub = p * 2;
-            const push = sub < 0.45 ? Math.sin((sub / 0.45) * Math.PI) : 0;
-            const row = sub >= 0.45 ? Math.sin(((sub - 0.45) / 0.55) * Math.PI * 2) : 0;
-            const shX = cx + 48, shY = floorY - 46 + push * 22;
-            seg(cx - 82, floorY - 4, cx - 16, floorY - 34 + push * 10, BODY, 8);
-            seg(cx - 16, floorY - 34 + push * 10, shX, shY, SEC, 10);
-            seg(shX, shY, shX - 10, shY + 18 - Math.max(0, row) * 34, PRI, 8);
-            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 18, shY - 8, 11, 0, Math.PI * 2); ctx.fill();
-          } else {
-            const sub = (p - 0.5) * 2;
-            const press = Math.sin(sub * Math.PI);
-            const hipY = floorY - 78, shY = hipY - 54;
-            seg(cx - 12, floorY, cx, hipY, BODY, 8); seg(cx + 12, floorY, cx, hipY, BODY, 8);
-            seg(cx, hipY, cx, shY, SEC, 11);
-            const handY = shY + 6 - press * 56;
-            seg(cx - 14, shY, cx - 18, handY, PRI, 8); seg(cx + 14, shY, cx + 18, handY, PRI, 8);
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 26, handY - 6, 16, 10); ctx.fillRect(cx + 10, handY - 6, 16, 10);
-            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 17, 12, 0, Math.PI * 2); ctx.fill();
-          }
+          seg(shX, shY, shX - 10, shY + 18 - Math.max(0, row) * 34, PRI, 8);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 18, shY - 8, 11, 0, Math.PI * 2); ctx.fill();
         } else if (currentAnim === 'press') {
-          const hipY = floorY - 78, shY = hipY - 54, handY = shY + 6 - k * 58;
+          const hipY = floorY - 76, shY = hipY - 52, handY = shY + 6 - k * 54;
           seg(cx - 14, floorY, cx, hipY, BODY, 8); seg(cx + 14, floorY, cx, hipY, BODY, 8);
           seg(cx, hipY, cx, shY, SEC, 11);
           seg(cx - 14, shY, cx - 18, handY, PRI, 8); seg(cx + 14, shY, cx + 18, handY, PRI, 8);
-          ctx.fillStyle = '#475569'; ctx.fillRect(cx - 28, handY - 10, 56, 16);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 17, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
         } else if (currentAnim === 'bridge') {
           ctx.fillStyle = '#334155'; ctx.fillRect(cx + 42, floorY - 38, 52, 38);
           const hipY = floorY - 16 - k * 34;
           seg(cx - 56, floorY - 10, cx - 4, hipY, SEC, 10);
           seg(cx - 4, hipY, cx + 48, floorY - 40, PRI, 9);
           ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 72, floorY - 14, 11, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'hinge') {
-          const hipX = cx - k * 18, hipY = floorY - 76, ang = k * 1.1;
-          const shX = hipX + Math.sin(ang) * 54, shY = hipY - Math.cos(ang) * 54;
-          seg(cx, floorY, hipX, hipY, SEC, 9);
-          seg(hipX, hipY, shX, shY, PRI, 11);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + Math.sin(ang) * 16, shY - Math.cos(ang) * 16, 12, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'twist') {
-          const hipY = floorY - 46, shY = hipY - 54;
-          seg(cx - 28, floorY, cx - 28, floorY - 26, BODY, 8); seg(cx - 28, floorY - 26, cx, hipY, BODY, 8);
-          seg(cx + 22, floorY, cx + 22, hipY, BODY, 8);
-          seg(cx, hipY, cx, shY, PRI, 11);
-          seg(cx, shY + 6, cx + wave * 42, shY - 10 - wave * 24, SEC, 8);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 17, 12, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'pullup') {
-          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(cx - 60, 48); ctx.lineTo(cx + 60, 48); ctx.stroke();
-          const shY = 122 - k * 46, hipY = shY + 52;
-          seg(cx - 18, 48, cx - 16, shY, PRI, 8); seg(cx + 18, 48, cx + 16, shY, PRI, 8);
-          seg(cx, shY, cx, hipY, SEC, 11);
-          seg(cx - 8, hipY, cx - 10, hipY + 60, BODY, 8); seg(cx + 8, hipY, cx + 10, hipY + 60, BODY, 8);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'lunge') {
-          const drop = k * 30, hipY = floorY - 76 + drop, shY = hipY - 52;
-          seg(cx - 32, floorY, cx - 32, hipY + 26, PRI, 8); seg(cx - 32, hipY + 26, cx, hipY, PRI, 9);
-          seg(cx + 34, floorY, cx + 18, floorY - 18 + drop * 0.4, PRI, 8); seg(cx + 18, floorY - 18 + drop * 0.4, cx, hipY, PRI, 9);
-          seg(cx, hipY, cx, shY, SEC, 10);
-          seg(cx - 8, shY, cx - 10, shY - 46, BODY, 7); seg(cx + 8, shY, cx + 10, shY - 46, BODY, 7);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'foamRoll') {
-          const shift = wave * 28;
-          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx, floorY - 12, 12, 0, Math.PI * 2); ctx.fill();
-          seg(cx - 54 + shift, floorY - 26, cx + 16 + shift, floorY - 24, PRI, 10);
-          seg(cx + 16 + shift, floorY - 24, cx + 56 + shift, floorY - 4, BODY, 8);
-          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 68 + shift, floorY - 32, 11, 0, Math.PI * 2); ctx.fill();
         } else {
-          const hipY = floorY - 78 + k * 34, kneeX = cx + k * 18, shY = hipY - 52, shX = cx + k * 12;
+          const hipY = floorY - 76 + k * 32, kneeX = cx + k * 18, shY = hipY - 50, shX = cx + k * 12;
           seg(cx, floorY, kneeX, hipY + 22, PRI, 8); seg(kneeX, hipY + 22, cx - k * 10, hipY, PRI, 9);
           seg(cx - k * 10, hipY, shX, shY, SEC, 11);
-          seg(shX, shY, shX + k * 34, shY + 12 - k * 12, BODY, 7);
           ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 4, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
         }
       })();
     }
 
-    // Built-in Interactive 3D Coach (Offline-ready alternate mode)
+    // --- INTERACTIVE 3D COACH ---
     try {
       const THREE = await import('three');
       const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
@@ -1147,10 +1320,10 @@
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x080c14);
-      const camera = new THREE.PerspectiveCamera(38, Math.max(1, wrap.clientWidth) / Math.max(1, wrap.clientHeight), 0.1, 60);
+      const camera = new THREE.PerspectiveCamera(38, 1.5, 0.1, 60);
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(Math.max(1, wrap.clientWidth), Math.max(1, wrap.clientHeight));
+      renderer.setSize(320, 300);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       wrap.appendChild(renderer.domElement);
@@ -1179,15 +1352,11 @@
 
       scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.15));
       const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
-      keyLight.position.set(3.5, 6, 4); keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024); scene.add(keyLight);
+      keyLight.position.set(3.5, 6, 4); keyLight.castShadow = true; scene.add(keyLight);
       const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
       rimLight.position.set(-3.5, 3.5, -3); scene.add(rimLight);
 
-      const matFloor = new THREE.Mesh(
-        new THREE.BoxGeometry(5.8, 0.04, 4.6),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
-      );
+      const matFloor = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.04, 4.6), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }));
       matFloor.position.y = -0.02; matFloor.receiveShadow = true; scene.add(matFloor);
       scene.add(new THREE.GridHelper(5.8, 16, 0x334155, 0x1e293b));
 
@@ -1296,13 +1465,12 @@
         spine.rotation.set(0, 0, 0);
         [legL, legR].forEach(l => { l.hip.rotation.set(0,0,0); l.knee.rotation.set(0,0,0); l.thigh.material = shortsMat; l.shin.material = skinMat; });
         [armL, armR].forEach(a => { a.sh.rotation.set(0,0,0); a.elbow.rotation.set(0,0,0); a.upper.material = skinMat; a.fore.material = skinMat; a.db.visible = false; });
-        torsoMesh.material = shirtMat;
-        sandbag.visible = false;
+        torsoMesh.material = shirtMat; sandbag.visible = false;
       }
 
       (function loop() {
         requestAnimationFrame(loop);
-        if (visualMode === 'yt') return;
+        if (!sheetOpen || visualMode === 'yt') return;
         controls.update();
         plumbLine.visible = showGuides;
         boxMesh.visible = currentAnim === 'boxJump';
@@ -1311,12 +1479,9 @@
         rollerMesh.visible = currentAnim === 'foamRoll';
 
         if (!animPaused && frozenPhase === null) clockT = (clockT + 0.0055 * playbackSpeed) % 1;
-        const p = clockT;
-        const pIdx = Math.floor(p * 4) % 4;
+        const p = clockT, pIdx = Math.floor(p * 4) % 4;
         if (frozenPhase === null) syncPhaseUI(pIdx);
-
-        const s = Math.sin(p * Math.PI * 2);
-        const k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
+        const s = Math.sin(p * Math.PI * 2), k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
         resetPose();
 
         if (currentAnim === 'boxJump') {
@@ -1330,27 +1495,22 @@
           armL.sh.rotation.x = armR.sh.rotation.x = -0.45 + hop * 1.45;
           legL.thigh.material = legR.thigh.material = glowPrimary;
         } else if (currentAnim === 'squat') {
-          pelvis.position.y = 0.96 - k * 0.38;
-          spine.rotation.x = -k * 0.34;
+          pelvis.position.y = 0.96 - k * 0.38; spine.rotation.x = -k * 0.34;
           legL.hip.rotation.x = legR.hip.rotation.x = k * 1.15;
           legL.knee.rotation.x = legR.knee.rotation.x = -k * 1.55;
           armL.sh.rotation.x = armR.sh.rotation.x = k * 1.25;
-          legL.thigh.material = legR.thigh.material = glowPrimary;
-          torsoMesh.material = glowSec;
+          legL.thigh.material = legR.thigh.material = glowPrimary; torsoMesh.material = glowSec;
         } else if (currentAnim === 'lunge') {
           pelvis.position.y = 0.96 - k * 0.32;
           legL.hip.rotation.x = k * 1.05; legL.knee.rotation.x = -k * 1.25;
           legR.hip.rotation.x = -k * 0.75; legR.knee.rotation.x = -k * 1.15;
           armL.sh.rotation.x = armR.sh.rotation.x = Math.PI * 0.96;
-          legL.thigh.material = legR.thigh.material = glowPrimary;
-          torsoMesh.material = glowSec;
+          legL.thigh.material = legR.thigh.material = glowPrimary; torsoMesh.material = glowSec;
         } else if (currentAnim === 'press') {
-          sandbag.visible = true;
-          sandbag.position.set(0, 0.56 + k * 0.46, -0.18 + k * 0.12);
+          sandbag.visible = true; sandbag.position.set(0, 0.56 + k * 0.46, -0.18 + k * 0.12);
           armL.sh.rotation.x = armR.sh.rotation.x = Math.PI * (0.45 + k * 0.52);
           armL.elbow.rotation.x = armR.elbow.rotation.x = Math.PI * (0.55 - k * 0.48);
-          armL.upper.material = armR.upper.material = glowPrimary;
-          torsoMesh.material = glowSec;
+          armL.upper.material = armR.upper.material = glowPrimary; torsoMesh.material = glowSec;
         } else if (currentAnim === 'manMaker') {
           armL.db.visible = armR.db.visible = true;
           if (p < 0.55) {
@@ -1358,82 +1518,57 @@
             const push = sub < 0.38 ? Math.sin((sub / 0.38) * Math.PI) : 0;
             const rowL = sub >= 0.38 && sub < 0.69 ? Math.sin(((sub - 0.38) / 0.31) * Math.PI) : 0;
             const rowR = sub >= 0.69 ? Math.sin(((sub - 0.69) / 0.31) * Math.PI) : 0;
-            rig.rotation.x = -Math.PI / 2.25;
-            rig.position.set(0, 0.50 - push * 0.16, 0.35);
-            armL.sh.rotation.x = Math.PI / 2 - rowL * 1.05 + push * 0.4;
-            armL.elbow.rotation.x = rowL * 1.35 + push * 0.95;
-            armR.sh.rotation.x = Math.PI / 2 - rowR * 1.05 + push * 0.4;
-            armR.elbow.rotation.x = rowR * 1.35 + push * 0.95;
-            armL.upper.material = armR.upper.material = glowPrimary;
-            torsoMesh.material = glowSec;
+            rig.rotation.x = -Math.PI / 2.25; rig.position.set(0, 0.50 - push * 0.16, 0.35);
+            armL.sh.rotation.x = Math.PI / 2 - rowL * 1.05 + push * 0.4; armL.elbow.rotation.x = rowL * 1.35 + push * 0.95;
+            armR.sh.rotation.x = Math.PI / 2 - rowR * 1.05 + push * 0.4; armR.elbow.rotation.x = rowR * 1.35 + push * 0.95;
+            armL.upper.material = armR.upper.material = glowPrimary; torsoMesh.material = glowSec;
           } else {
-            const sub = (p - 0.55) / 0.45;
-            const press = Math.sin(sub * Math.PI);
+            const sub = (p - 0.55) / 0.45, press = Math.sin(sub * Math.PI);
             pelvis.position.y = 0.96 - (1 - press) * 0.14;
             legL.hip.rotation.x = legR.hip.rotation.x = (1 - press) * 0.42;
             legL.knee.rotation.x = legR.knee.rotation.x = -(1 - press) * 0.55;
             armL.sh.rotation.x = armR.sh.rotation.x = Math.PI * (0.45 + press * 0.52);
             armL.elbow.rotation.x = armR.elbow.rotation.x = Math.PI * (0.52 - press * 0.46);
-            armL.upper.material = armR.upper.material = glowPrimary;
-            legL.thigh.material = legR.thigh.material = glowSec;
+            armL.upper.material = armR.upper.material = glowPrimary; legL.thigh.material = legR.thigh.material = glowSec;
           }
         } else if (currentAnim === 'plankRow') {
           rig.rotation.x = -Math.PI / 2.25;
           const push = p < 0.35 ? Math.sin((p / 0.35) * Math.PI) : 0;
           const rowL = p >= 0.35 && p < 0.68 ? Math.sin(((p - 0.35) / 0.33) * Math.PI) : 0;
           const rowR = p >= 0.68 ? Math.sin(((p - 0.68) / 0.32) * Math.PI) : 0;
-          rig.position.set(0, 0.50 - push * 0.16, 0.35);
-          armL.db.visible = armR.db.visible = true;
-          armL.sh.rotation.x = Math.PI / 2 - rowL * 1.05 + push * 0.4;
-          armL.elbow.rotation.x = rowL * 1.35 + push * 0.95;
-          armR.sh.rotation.x = Math.PI / 2 - rowR * 1.05 + push * 0.4;
-          armR.elbow.rotation.x = rowR * 1.35 + push * 0.95;
-          armL.upper.material = armR.upper.material = glowPrimary;
-          torsoMesh.material = glowSec;
+          rig.position.set(0, 0.50 - push * 0.16, 0.35); armL.db.visible = armR.db.visible = true;
+          armL.sh.rotation.x = Math.PI / 2 - rowL * 1.05 + push * 0.4; armL.elbow.rotation.x = rowL * 1.35 + push * 0.95;
+          armR.sh.rotation.x = Math.PI / 2 - rowR * 1.05 + push * 0.4; armR.elbow.rotation.x = rowR * 1.35 + push * 0.95;
+          armL.upper.material = armR.upper.material = glowPrimary; torsoMesh.material = glowSec;
         } else if (currentAnim === 'bridge') {
-          rig.rotation.x = Math.PI / 2; rig.position.set(0, 0.22, -0.2);
-          pelvis.position.z = -0.10 - k * 0.24;
+          rig.rotation.x = Math.PI / 2; rig.position.set(0, 0.22, -0.2); pelvis.position.z = -0.10 - k * 0.24;
           legL.hip.rotation.x = legR.hip.rotation.x = 0.85 - k * 0.42;
           legL.knee.rotation.x = legR.knee.rotation.x = -1.25 + k * 0.22;
-          legL.thigh.material = legR.thigh.material = glowPrimary;
-          legL.shin.material = legR.shin.material = glowPrimary;
+          legL.thigh.material = legR.thigh.material = glowPrimary; legL.shin.material = legR.shin.material = glowPrimary;
         } else if (currentAnim === 'hinge') {
-          sandbag.visible = true;
-          pelvis.position.z = k * 0.18;
-          spine.rotation.x = -k * 0.98;
-          legL.hip.rotation.x = legR.hip.rotation.x = k * 0.18;
-          legL.knee.rotation.x = legR.knee.rotation.x = -k * 0.24;
-          legL.thigh.material = legR.thigh.material = glowSec;
-          torsoMesh.material = glowPrimary;
+          sandbag.visible = true; pelvis.position.z = k * 0.18; spine.rotation.x = -k * 0.98;
+          legL.hip.rotation.x = legR.hip.rotation.x = k * 0.18; legL.knee.rotation.x = legR.knee.rotation.x = -k * 0.24;
+          legL.thigh.material = legR.thigh.material = glowSec; torsoMesh.material = glowPrimary;
         } else if (currentAnim === 'twist') {
-          pelvis.position.y = 0.62;
-          legL.knee.rotation.x = -1.45; legR.hip.rotation.x = 1.2; legR.knee.rotation.x = -1.35;
-          armL.db.visible = true;
-          spine.rotation.y = s * 0.72;
-          armL.sh.rotation.set(0.95, s * 0.3, 0); armR.sh.rotation.set(0.95, -s * 0.3, 0);
-          torsoMesh.material = glowPrimary;
+          pelvis.position.y = 0.62; legL.knee.rotation.x = -1.45; legR.hip.rotation.x = 1.2; legR.knee.rotation.x = -1.35;
+          armL.db.visible = true; spine.rotation.y = s * 0.72;
+          armL.sh.rotation.set(0.95, s * 0.3, 0); armR.sh.rotation.set(0.95, -s * 0.3, 0); torsoMesh.material = glowPrimary;
         } else if (currentAnim === 'pullup') {
-          pelvis.position.y = 0.98 + k * 0.44;
-          armL.sh.rotation.x = armR.sh.rotation.x = Math.PI;
+          pelvis.position.y = 0.98 + k * 0.44; armL.sh.rotation.x = armR.sh.rotation.x = Math.PI;
           armL.elbow.rotation.x = armR.elbow.rotation.x = k * 1.15;
-          armL.upper.material = armR.upper.material = glowPrimary;
-          torsoMesh.material = glowSec;
+          armL.upper.material = armR.upper.material = glowPrimary; torsoMesh.material = glowSec;
         } else if (currentAnim === 'foamRoll') {
-          rig.rotation.x = Math.PI / 2;
-          rig.position.set(0, 0.30, s * 0.22);
-          legL.hip.rotation.x = legR.hip.rotation.x = 0.45;
-          legL.knee.rotation.x = legR.knee.rotation.x = -0.95;
+          rig.rotation.x = Math.PI / 2; rig.position.set(0, 0.30, s * 0.22);
+          legL.hip.rotation.x = legR.hip.rotation.x = 0.45; legL.knee.rotation.x = legR.knee.rotation.x = -0.95;
           torsoMesh.material = glowPrimary;
         }
-
         renderer.render(scene, camera);
       })();
-    } catch (err) {
-      console.warn('3D fallback engaged:', err);
+    } catch {
       startFallback2D();
     }
 
-    // --- SCREEN WAKE LOCK FOR TIMERS ---
+    // --- SCREEN WAKE LOCK ---
     let wakeLock = null;
     const wakeBadge = document.getElementById('wake-badge');
     async function acquireWakeLock() {
@@ -1441,14 +1576,11 @@
       try {
         wakeLock = await navigator.wakeLock.request('screen');
         wakeBadge.classList.remove('hidden');
-        wakeLock.addEventListener('release', () => { wakeBadge.classList.add('hidden'); });
+        wakeLock.addEventListener('release', () => wakeBadge.classList.add('hidden'));
       } catch {}
     }
     async function releaseWakeLock() {
-      if (wakeLock) {
-        try { await wakeLock.release(); } catch {}
-        wakeLock = null;
-      }
+      if (wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
       wakeBadge.classList.add('hidden');
     }
     document.addEventListener('visibilitychange', () => {
@@ -1459,24 +1591,34 @@
       if (!document.getElementById('sound-toggle')?.checked) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.frequency.value = freq; gain.gain.value = 0.08;
         osc.connect(gain); gain.connect(ctx.destination);
         osc.start(); osc.stop(ctx.currentTime + duration);
       } catch {}
     }
 
+    // --- COLLAPSIBLE SESSION LOG ---
+    const logAccBtn = document.getElementById('log-accordion-btn');
+    const logBody = document.getElementById('log-body');
+    const logChevron = document.getElementById('log-chevron');
+    let logExpanded = false;
+    function setLogExpanded(open) {
+      logExpanded = open;
+      logBody.classList.toggle('hidden', !open);
+      logAccBtn.setAttribute('aria-expanded', String(open));
+      logChevron.textContent = open ? '▴' : '▾';
+    }
+    logAccBtn.onclick = () => { haptic(10); setLogExpanded(!logExpanded); };
+
     // --- TAP-FRIENDLY RPE STRIP ---
     const rpeStrip = document.getElementById('rpe-strip');
     const rpeInput = document.getElementById('log-rpe');
     for (let r = 1; r <= 10; r++) {
       const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'rpe-btn';
-      btn.textContent = r;
-      btn.dataset.rpe = r;
+      btn.type = 'button'; btn.className = 'rpe-btn'; btn.textContent = r; btn.dataset.rpe = r;
       btn.onclick = () => {
+        haptic(12);
         rpeInput.value = rpeInput.value === String(r) ? '' : String(r);
         syncRpeUI();
       };
@@ -1487,24 +1629,40 @@
       rpeStrip.querySelectorAll('.rpe-btn').forEach(b => b.classList.toggle('active', b.dataset.rpe === val));
     }
 
-    // --- UI & WORKOUT RENDER ---
+    // --- WORKOUT & STEPPERS ---
     const weekSelect = document.getElementById('week-select');
     const sessionSelect = document.getElementById('session-select');
+    const prevBtn = document.getElementById('prev-sess-btn');
+    const nextBtn = document.getElementById('next-sess-btn');
     const profMen = document.getElementById('prof-men');
     const profWomen = document.getElementById('prof-women');
+
     function syncProfileUI() {
       profMen.classList.toggle('active', state.profile === 'men');
       profWomen.classList.toggle('active', state.profile === 'women');
     }
     syncProfileUI();
     [profMen, profWomen].forEach(b => b.onclick = () => {
-      state.profile = b.dataset.profile; saveState(); syncProfileUI(); renderWorkout();
+      haptic(12); state.profile = b.dataset.profile; saveState(); syncProfileUI(); renderWorkout();
     });
 
     for (let w = 1; w <= 7; w++) {
       const opt = document.createElement('option'); opt.value = w; opt.textContent = `Week ${w}`;
       weekSelect.appendChild(opt);
     }
+
+    function stepSession(delta) {
+      const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
+      const flat = (w - 1) * 5 + idx + delta;
+      if (flat < 0 || flat >= 35) return;
+      haptic(10);
+      weekSelect.value = Math.floor(flat / 5) + 1;
+      renderSessionSelect(false);
+      sessionSelect.value = flat % 5;
+      renderWorkout();
+    }
+    prevBtn.onclick = () => stepSession(-1);
+    nextBtn.onclick = () => stepSession(1);
 
     function renderSessionSelect(keepIdx = true) {
       const w = Number(weekSelect.value);
@@ -1520,52 +1678,79 @@
       renderWorkout();
     }
 
-    function launchTimerFromWorkout(cfg) {
-      clearInterval(timerInterval); timerInterval = null;
-      releaseWakeLock();
-      document.getElementById('timer-start-btn').textContent = 'Start';
-      document.getElementById('timer-mode').value = cfg.mode;
-      if (cfg.rounds) document.getElementById('timer-rounds').value = cfg.rounds;
-      curRound = 1;
-      remaining = cfg.mode === 'tjt' ? 120 : 60;
-      updateTimerDisplay();
-      switchTab('timers');
+    function updateLogAccordionSummary(log) {
+      const pill = document.getElementById('log-summary-pill');
+      const sub = document.getElementById('log-accordion-sub');
+      if (log.done) {
+        pill.textContent = 'Done ✓'; pill.classList.add('done');
+        const bits = [log.time ? `${log.time}m` : '', log.rpe ? `RPE ${log.rpe}` : ''].filter(Boolean);
+        sub.textContent = bits.length ? `Logged · ${bits.join(' · ')}` : 'Session completed';
+      } else {
+        pill.textContent = logExpanded ? 'Hide' : 'Open'; pill.classList.remove('done');
+        sub.textContent = 'Tap to record time, RPE, loads & mark done';
+      }
     }
 
     function renderWorkout() {
       const w = Number(weekSelect.value);
       const idx = Number(sessionSelect.value) || 0;
+      const flat = (w - 1) * 5 + idx;
+      prevBtn.disabled = flat <= 0;
+      nextBtn.disabled = flat >= 34;
+
       const sess = buildWeekSessions(w)[idx];
       const emom = calcEmomReps(w);
       document.getElementById('emom-target-pill').textContent = emom ? `EMOM: ${emom} reps/min` : 'EMOM: set TJT max';
+      document.getElementById('timer-target-reps').textContent = emom ? `Target: ${emom} reps/min (Wk ${w})` : 'Set TJT Max for target';
       document.getElementById('session-focus').textContent = sess.focus;
 
+      const log = state.logs[sess.key] || {};
+      const blockChecks = log.blocks || {};
       const list = document.getElementById('exercise-list');
       list.innerHTML = '';
-      sess.items.forEach(([block, desc, anim, moveId, timerCfg], i) => {
-        const div = document.createElement('div');
-        div.className = 'ex-item' + (i === 0 ? ' active' : '');
-        const formatted = fmtLoad(desc);
-        const timerBtnHtml = timerCfg
-          ? `<button class="btn-timer-launch" type="button">${timerCfg.mode === 'tjt' ? '2m Test' : `${timerCfg.rounds}m Timer`}</button>`
-          : '';
-        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><div class="ex-actions">${timerBtnHtml}<button class="btn-3d" type="button">Demo</button></div>`;
-        div.onclick = () => {
-          list.querySelectorAll('.ex-item').forEach(el => el.classList.remove('active'));
-          div.classList.add('active');
-          selectExerciseVisual(block, formatted, anim, moveId, false);
-        };
-        if (timerCfg) {
-          div.querySelector('.btn-timer-launch').onclick = (e) => {
-            e.stopPropagation();
-            launchTimerFromWorkout(timerCfg);
-          };
-        }
-        list.appendChild(div);
-        if (i === 0) selectExerciseVisual(block, formatted, anim, moveId, false);
-      });
 
-      const log = state.logs[sess.key] || {};
+      if (sess.isRest) {
+        list.innerHTML = `
+          <div class="rest-card">
+            <div class="rest-icon">❄</div>
+            <h3 class="rest-title">Scheduled Recovery Day</h3>
+            <p class="rest-body">No structured training today. Prioritize sleep, hydration, light walking, and mobility so your legs peak for ski season.</p>
+          </div>`;
+      } else {
+        sess.items.forEach(([block, desc, anim, moveId, timerCfg], i) => {
+          const isChecked = Boolean(blockChecks[i]);
+          const div = document.createElement('div');
+          div.className = 'ex-block' + (isChecked ? ' checked' : '');
+          const timerBtnHtml = timerCfg
+            ? `<button class="btn-timer-launch" type="button">${timerCfg.mode === 'tjt' ? '2m Test' : `${timerCfg.rounds}m Timer`}</button>`
+            : '';
+          div.innerHTML = `
+            <button class="block-check" type="button" aria-label="Mark ${block} done">${isChecked ? '✓' : ''}</button>
+            <div>
+              <div class="ex-head">
+                <div class="ex-title">${block}</div>
+                <div class="ex-actions">${timerBtnHtml}<button class="btn-demo" type="button">Demo</button></div>
+              </div>
+              <ul class="ex-sublist">${formatSubRowsHtml(desc)}</ul>
+            </div>`;
+          div.querySelector('.block-check').onclick = () => {
+            haptic(15);
+            const curLog = state.logs[sess.key] || {};
+            const blocks = { ...(curLog.blocks || {}) };
+            blocks[i] = !blocks[i];
+            state.logs[sess.key] = { ...curLog, blocks };
+            saveState();
+            div.classList.toggle('checked', blocks[i]);
+            div.querySelector('.block-check').textContent = blocks[i] ? '✓' : '';
+          };
+          div.querySelector('.btn-demo').onclick = () => openDemoSheet(block, fmtLoad(desc), anim, moveId);
+          if (timerCfg) {
+            div.querySelector('.btn-timer-launch').onclick = () => launchTimerFromWorkout(timerCfg);
+          }
+          list.appendChild(div);
+        });
+      }
+
       document.getElementById('log-date').value = log.date || new Date().toISOString().slice(0, 10);
       document.getElementById('log-time').value = log.time || '';
       rpeInput.value = log.rpe || '';
@@ -1573,23 +1758,25 @@
       document.getElementById('log-loads').value = log.loads || '';
       document.getElementById('log-notes').value = log.notes || '';
       document.getElementById('log-done').checked = Boolean(log.done);
-      document.getElementById('save-status').textContent = '';
+      updateLogAccordionSummary(log);
     }
 
     document.getElementById('quick-fill-btn').onclick = () => {
-      const w = Number(weekSelect.value);
-      const emom = calcEmomReps(w);
-      const isWomen = state.profile === 'women';
-      const base = isWomen ? '40# SB, 15# DBs' : '60# SB, 25# DBs';
+      haptic(12);
+      const w = Number(weekSelect.value), emom = calcEmomReps(w);
+      const base = state.profile === 'women' ? '40# SB, 15# DBs' : '60# SB, 25# DBs';
       document.getElementById('log-loads').value = emom ? `${base}, ${emom}/min EMOM` : base;
       if (!document.getElementById('log-time').value) document.getElementById('log-time').value = '45';
-      document.getElementById('save-status').textContent = 'Loads filled';
+      showToast('Prescribed loads filled');
     };
 
     document.getElementById('save-log-btn').onclick = () => {
+      haptic([15, 40, 20]);
       const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
       const sess = buildWeekSessions(w)[idx];
+      const existing = state.logs[sess.key] || {};
       state.logs[sess.key] = {
+        ...existing,
         date: document.getElementById('log-date').value,
         time: document.getElementById('log-time').value,
         rpe: rpeInput.value,
@@ -1598,7 +1785,8 @@
         done: document.getElementById('log-done').checked
       };
       saveState(); renderSessionSelect(true); updateStats();
-      document.getElementById('save-status').textContent = 'Saved ✓';
+      setLogExpanded(false);
+      showToast(`Session ${sess.key} saved ✓`);
     };
 
     weekSelect.onchange = () => renderSessionSelect(false);
@@ -1613,7 +1801,6 @@
       guidesBtn.textContent = showGuides ? 'Guides: ON' : 'Guides: OFF';
       guidesBtn.classList.toggle('active', showGuides);
     };
-
     const speedBtn = document.getElementById('toggle-speed-btn');
     speedBtn.onclick = () => {
       playbackSpeed = playbackSpeed === 1 ? 0.5 : 1;
@@ -1621,7 +1808,6 @@
       speedBtn.classList.toggle('active', playbackSpeed !== 1);
       updateViewerBadge();
     };
-
     const toggleAnimBtn = document.getElementById('toggle-anim-btn');
     toggleAnimBtn.textContent = animPaused ? 'Resume' : 'Pause';
     toggleAnimBtn.classList.toggle('active', animPaused);
@@ -1643,60 +1829,124 @@
         `Wks 1–3: ${calcEmomReps(1) ?? '--'} / ${calcEmomReps(2) ?? '--'} / ${calcEmomReps(3) ?? '--'} reps · Wks 4–6: ${calcEmomReps(4) ?? '--'} / ${calcEmomReps(5) ?? '--'} / ${calcEmomReps(6) ?? '--'} reps · Wk 7: ${calcEmomReps(7) ?? '--'} reps`;
     }
 
-    let timerInterval = null, remaining = 60, curRound = 1;
-    function updateTimerDisplay() {
+    // --- TIMER WITH VISUAL RING & FLOATING MINI-TIMER ---
+    const RING_CIRC = 552.92;
+    const ringProg = document.getElementById('timer-ring-prog');
+    const miniTimer = document.getElementById('mini-timer');
+    const miniTime = document.getElementById('mini-time');
+    const miniLabel = document.getElementById('mini-label');
+    const miniDot = document.getElementById('mini-dot');
+    const miniToggleBtn = document.getElementById('mini-toggle-btn');
+
+    let timerInterval = null, remaining = 60, curRound = 1, activeTab = 'workout', timerTouched = false;
+    function getRoundTotal() { return document.getElementById('timer-mode').value === 'tjt' ? 120 : 60; }
+
+    function updateTimerDisplay(flashGreen = false) {
+      const total = getRoundTotal();
       const m = String(Math.floor(remaining / 60)).padStart(2, '0');
       const s = String(remaining % 60).padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      const timeStr = `${m}:${s}`;
       const mode = document.getElementById('timer-mode').value;
       const rounds = Number(document.getElementById('timer-rounds').value) || 20;
-      document.getElementById('timer-round-label').textContent = mode === 'tjt' ? '2-Min Max Assessment' : `Round ${curRound} / ${rounds}`;
+      const lblStr = mode === 'tjt' ? '2-Min Max Assessment' : `Round ${curRound} / ${rounds}`;
+
+      document.getElementById('timer-display').textContent = timeStr;
+      document.getElementById('timer-round-label').textContent = lblStr;
+      miniTime.textContent = timeStr;
+      miniLabel.textContent = mode === 'tjt' ? '2m TJT' : `Rd ${curRound}/${rounds}`;
+      miniToggleBtn.textContent = timerInterval ? 'Pause' : 'Resume';
+      miniDot.style.background = timerInterval ? 'var(--accent-2)' : 'var(--warn)';
+
+      const frac = Math.max(0, Math.min(1, remaining / total));
+      ringProg.style.strokeDashoffset = String(RING_CIRC * (1 - frac));
+      if (flashGreen) {
+        ringProg.style.stroke = '#10b981';
+        setTimeout(() => { ringProg.style.stroke = remaining <= 10 && remaining > 0 ? '#f59e0b' : '#38bdf8'; }, 550);
+      } else {
+        ringProg.style.stroke = remaining <= 10 && remaining > 0 ? '#f59e0b' : '#38bdf8';
+      }
+      syncMiniTimerVisibility();
     }
-    document.getElementById('timer-start-btn').onclick = () => {
+
+    function syncMiniTimerVisibility() {
+      const shouldShow = (Boolean(timerInterval) || timerTouched) && activeTab !== 'timers';
+      miniTimer.classList.toggle('hidden', !shouldShow);
+    }
+
+    function toggleTimerRunning() {
       if (timerInterval) {
         clearInterval(timerInterval); timerInterval = null;
         releaseWakeLock();
         document.getElementById('timer-start-btn').textContent = 'Start';
+        updateTimerDisplay();
         return;
       }
-      beep(660, 0.12); document.getElementById('timer-status').textContent = '';
+      timerTouched = true;
+      haptic(20); beep(660, 0.12);
       document.getElementById('timer-start-btn').textContent = 'Pause';
       acquireWakeLock();
       timerInterval = setInterval(() => {
         remaining--;
-        if (remaining > 0 && remaining <= 3) beep(740, 0.08);
+        if (remaining > 0 && remaining <= 3) { beep(740, 0.08); haptic(18); }
         if (remaining <= 0) {
           const mode = document.getElementById('timer-mode').value;
           const rounds = Number(document.getElementById('timer-rounds').value) || 20;
-          if (mode === 'emom' && curRound < rounds) { curRound++; remaining = 60; beep(980, 0.22); }
-          else {
+          if (mode === 'emom' && curRound < rounds) {
+            curRound++; remaining = 60; beep(980, 0.22); haptic([25, 40, 25]);
+            updateTimerDisplay(true);
+            return;
+          } else {
             clearInterval(timerInterval); timerInterval = null;
             releaseWakeLock();
             document.getElementById('timer-start-btn').textContent = 'Start';
-            remaining = 0; beep(520, 0.35);
+            remaining = 0; beep(520, 0.35); haptic([40, 60, 40]);
+            updateTimerDisplay(true);
+            showToast('Timer complete ✓');
+            return;
           }
         }
         updateTimerDisplay();
       }, 1000);
-    };
-    document.getElementById('timer-reset-btn').onclick = () => {
-      if (timerInterval && !window.confirm('Reset the active timer?')) return;
+      updateTimerDisplay();
+    }
+
+    function launchTimerFromWorkout(cfg) {
       clearInterval(timerInterval); timerInterval = null;
+      releaseWakeLock(); timerTouched = false;
+      document.getElementById('timer-start-btn').textContent = 'Start';
+      document.getElementById('timer-mode').value = cfg.mode;
+      if (cfg.rounds) document.getElementById('timer-rounds').value = cfg.rounds;
+      curRound = 1; remaining = cfg.mode === 'tjt' ? 120 : 60;
+      updateTimerDisplay();
+      switchTab('timers');
+    }
+
+    document.getElementById('timer-start-btn').onclick = toggleTimerRunning;
+    miniToggleBtn.onclick = (e) => { e.stopPropagation(); toggleTimerRunning(); };
+    miniTimer.onclick = () => switchTab('timers');
+
+    document.getElementById('timer-reset-btn').onclick = async () => {
+      if (timerInterval) {
+        const ok = await askConfirm('Reset Active Timer?', 'Your current round progress will be cleared.', 'Reset');
+        if (!ok) return;
+      }
+      clearInterval(timerInterval); timerInterval = null; timerTouched = false;
       releaseWakeLock();
       document.getElementById('timer-start-btn').textContent = 'Start';
-      curRound = 1; remaining = document.getElementById('timer-mode').value === 'tjt' ? 120 : 60;
+      curRound = 1; remaining = getRoundTotal();
       updateTimerDisplay();
     };
     document.getElementById('timer-mode').onchange = () => {
-      clearInterval(timerInterval); timerInterval = null;
+      clearInterval(timerInterval); timerInterval = null; timerTouched = false;
       releaseWakeLock();
       document.getElementById('timer-start-btn').textContent = 'Start';
-      curRound = 1; remaining = document.getElementById('timer-mode').value === 'tjt' ? 120 : 60;
+      curRound = 1; remaining = getRoundTotal();
       updateTimerDisplay();
     };
     document.getElementById('apply-tjt-btn').onclick = () => {
       const reps = Number(document.getElementById('tjt-test-reps').value);
-      if (!reps || reps < 0) { document.getElementById('timer-status').textContent = 'Enter reps first.'; return; }
+      if (!reps || reps < 0) { showToast('Enter 2-min reps first'); return; }
+      haptic(20);
       const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
       const sess = buildWeekSessions(w)[idx];
       const existing = state.logs[sess.key] || {};
@@ -1706,26 +1956,21 @@
       if (sess.key === 'S16' && !state.tjt.s16) state.tjt.s16 = reps;
       if (sess.key === 'S31' && !state.tjt.s31) state.tjt.s31 = reps;
       saveState(); renderWorkout(); renderTjtSummary(); updateStats();
-      document.getElementById('timer-status').textContent = `Added to ${sess.key} log.`;
+      showToast(`Saved ${reps} TJT reps to ${sess.key} ✓`);
     };
 
+    // --- KEY MOVES ---
     const kmList = document.getElementById('key-moves-list');
     KEY_MOVES.forEach(m => {
       const div = document.createElement('div');
-      div.className = 'ex-item';
-      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><div class="ex-actions"><button class="pill edit-km-btn" type="button" style="padding:5px 9px; min-height:32px; font-size:11px;">Edit</button><button class="btn-3d" type="button">Demo</button></div>`;
-      div.onclick = () => {
-        document.querySelectorAll('#exercise-list .ex-item').forEach(el => el.classList.remove('active'));
-        switchTab('workout');
-        selectExerciseVisual(m.name, m.cue, m.anim, m.id, true);
-      };
-      div.querySelector('.edit-km-btn').onclick = (e) => {
-        e.stopPropagation();
-        promptEditVideo(m.id);
-      };
+      div.className = 'km-item';
+      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="km-meta">${m.cue}</div></div><div class="ex-actions"><button class="pill edit-km-btn" type="button" style="padding:5px 9px; min-height:30px; font-size:11px;">Edit</button><button class="btn-demo" type="button">Demo</button></div>`;
+      div.onclick = () => openDemoSheet(m.name, m.cue, m.anim, m.id);
+      div.querySelector('.edit-km-btn').onclick = (e) => { e.stopPropagation(); openEditVideoModal(m.id); };
       kmList.appendChild(div);
     });
 
+    // --- PROGRESS & BACKUP ---
     function updateStats() {
       const entries = Object.values(state.logs);
       const doneCount = entries.filter(l => l?.done).length;
@@ -1740,15 +1985,10 @@
       document.getElementById('dash-mins').textContent = totalMins;
       document.getElementById('dash-rpe').textContent = avgRpe;
 
-      const s1 = Number(state.tjt.s1) || 0;
-      const s16 = Number(state.tjt.s16) || 0;
-      const s31 = Number(state.tjt.s31) || 0;
+      const s1 = Number(state.tjt.s1) || 0, s16 = Number(state.tjt.s16) || 0, s31 = Number(state.tjt.s31) || 0;
       const maxVal = Math.max(s1, s16, s31, 60);
-      const barsEl = document.getElementById('tjt-bars');
-      barsEl.innerHTML = [
-        ['Session 1', s1],
-        ['Session 16', s16],
-        ['Session 31', s31]
+      document.getElementById('tjt-bars').innerHTML = [
+        ['Session 1', s1], ['Session 16', s16], ['Session 31', s31]
       ].map(([lbl, val]) => `
         <div class="tjt-bar-row">
           <span class="sub">${lbl}</span>
@@ -1760,8 +2000,7 @@
       const latest = s31 || s16;
       const deltaEl = document.getElementById('tjt-delta-note');
       if (s1 && latest) {
-        const diff = latest - s1;
-        const pct = Math.round((diff / s1) * 100);
+        const diff = latest - s1, pct = Math.round((diff / s1) * 100);
         deltaEl.textContent = `TJT Progression: ${diff >= 0 ? '+' : ''}${diff} reps (${diff >= 0 ? '+' : ''}${pct}%) vs Session 1 baseline.`;
       } else {
         deltaEl.textContent = 'Record Session 16 and Session 31 TJT Max assessments to track your 7-week conditioning gain.';
@@ -1774,7 +2013,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'dryland-log.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      document.getElementById('backup-status').textContent = 'Exported JSON (v2).';
+      showToast('Exported JSON backup ✓');
     };
     document.getElementById('export-csv-btn').onclick = () => {
       const rows = [['Session', 'Done', 'Date', 'Minutes', 'RPE', 'Loads/TJT', 'Notes']];
@@ -1786,7 +2025,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'dryland-log.csv'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      document.getElementById('backup-status').textContent = 'Exported CSV.';
+      showToast('Exported CSV ✓');
     };
     document.getElementById('import-btn').onclick = () => document.getElementById('import-file').click();
     document.getElementById('import-file').onchange = async (e) => {
@@ -1813,28 +2052,29 @@
         document.getElementById('tjt-s16').value = state.tjt.s16 ?? '';
         document.getElementById('tjt-s31').value = state.tjt.s31 ?? '';
         renderSessionSelect(true); renderTjtSummary(); updateStats();
-        document.getElementById('backup-status').textContent = `Merged backup (${added} session entries updated).`;
+        showToast(`Merged backup (${added} updated) ✓`);
       } catch {
-        document.getElementById('backup-status').textContent = 'Invalid JSON file.';
+        showToast('Invalid JSON file');
       } finally { e.target.value = ''; }
     };
 
     function switchTab(name) {
+      activeTab = name;
       ['workout', 'timers', 'moves', 'data'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
       });
       document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      syncMiniTimerVisibility();
     }
-    document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => { haptic(8); switchTab(b.dataset.tab); });
 
-    // --- SMART AUTO-RESUME: JUMP TO FIRST UNCOMPLETED SESSION ---
+    // --- SMART AUTO-RESUME ---
     let startWeek = 1, startIdx = 0;
     outer: for (let w = 1; w <= 7; w++) {
       const sessions = buildWeekSessions(w);
       for (let i = 0; i < sessions.length; i++) {
         if (!state.logs[sessions[i].key]?.done) {
-          startWeek = w; startIdx = i;
-          break outer;
+          startWeek = w; startIdx = i; break outer;
         }
       }
     }
@@ -1845,7 +2085,6 @@
     renderTjtSummary();
     updateStats();
     updateTimerDisplay();
-    updateStageModeUI();
   </script>
 </body>
 </html>
