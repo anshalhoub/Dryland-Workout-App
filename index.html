@@ -104,6 +104,24 @@
       margin-left: 10px; padding: 3px 10px; min-height: 24px; border-radius: 999px;
       font-size: 11px; font-weight: 800; background: var(--accent); color: #04101c; border: none;
     }
+    .time-budget {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px;
+      font-size: 10px; font-weight: 700; color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.3);
+      vertical-align: middle;
+    }
+    .recent-logs { display: grid; gap: 8px; margin-top: 10px; }
+    .recent-log-item {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(23, 33, 51, 0.72); border: 1px solid var(--border);
+      display: grid; gap: 4px; cursor: pointer;
+    }
+    .recent-log-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12.5px; font-weight: 700;
+    }
+    .recent-log-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .recent-log-notes { font-size: 12px; color: var(--text-2); line-height: 1.35; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px;
@@ -806,6 +824,12 @@
       </div>
 
       <div class="card">
+        <h2 class="section-title">Recent Session Logs</h2>
+        <div class="sub" style="margin-top:2px;">Tap any entry to open that session</div>
+        <div class="recent-logs" id="recent-logs"></div>
+      </div>
+
+      <div class="card">
         <h2 class="section-title">Backup &amp; Restore</h2>
         <div class="sub" id="completion-stats" style="margin:6px 0 14px;"></div>
         <div class="row">
@@ -1463,41 +1487,41 @@
       // Tuple: [blockTitle, desc, anim, defaultMoveId, timerCfg, targetRounds]
       return [
         { key: `S${s}`, label: `Day 1 · Session ${s}`, focus: (isBoard ? 'Leg lactate tolerance, toe/heel edge warm-up, upper body, hamstrings' : 'Leg lactate tolerance, upper body, total body, hamstrings') + durTag, items: [
-          [`Warm-up A (${warmRds} rds)`, warmA1, 'boxJump', isBoard ? 'tib_raise' : 'tjt', null, warmRds],
-          ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt', { mode: 'tjt' }, 0]] : []),
-          ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: d1Rds }, 0],
-          ['Strength', liftA, 'press', liftAMove, null, liftARds],
-          ['Hamstrings', hamA, 'bridge', hamMove, null, hamRds]
+          [`Warm-up A (${warmRds} rds)`, warmA1, 'boxJump', isBoard ? 'tib_raise' : 'tjt', null, warmRds, '~4m'],
+          ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt', { mode: 'tjt' }, 0, '2m']] : []),
+          ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: d1Rds }, 0, `${d1Rds}m`],
+          ['Strength', liftA, 'press', liftAMove, null, liftARds, '~10m'],
+          ['Hamstrings', hamA, 'bridge', hamMove, null, hamRds, '~4m']
         ]},
         { key: `S${s+1}`, label: `Day 2 · Session ${s+1}`, focus: (isBoard ? 'Eccentric leg strength, wrist prep, rotational core & adductors' : 'Eccentric leg strength, upper body, chassis integrity') + durTag, items: [
-          [`Warm-up B (${warmRds} rds)`, warmB, isBoard ? 'wristMob' : 'squat', isBoard ? 'wrist_rocks' : 'mini_blaster', null, warmRds],
-          ['Blasters', eccBlock, 'squat', eccMove, { mode: 'rest30' }, eccRds],
-          ['Grind', grind, isBoard ? 'sideCore' : 'plankRow', grindMove, null, grindRds],
-          ['Finish', finishDesc, 'foamRoll', 'foam_roll', null, 0]
+          [`Warm-up B (${warmRds} rds)`, warmB, isBoard ? 'wristMob' : 'squat', isBoard ? 'wrist_rocks' : 'mini_blaster', null, warmRds, '~4m'],
+          ['Blasters', eccBlock, 'squat', eccMove, { mode: 'rest30' }, eccRds, '~12m'],
+          ['Grind', grind, isBoard ? 'sideCore' : 'plankRow', grindMove, null, grindRds, '~10m'],
+          ['Finish', finishDesc, 'foamRoll', 'foam_roll', null, 0, '~3m']
         ]},
         { key: `S${s+2}`, label: `Day 3 · Session ${s+2}`, focus: (isBoard ? 'Recovery cardio + sideways/rotational hip mobility' : 'Recovery run / bike') + durTag, items: [
-          ['Easy Cardio', runDist, 'lunge', 'low_back_lunge', null, 0],
-          ['Mobility (2 rds)', day3Mob, isBoard ? 'cossack' : 'foamRoll', isBoard ? 'cossack' : 'foam_roll', null, 2]
+          ['Easy Cardio', runDist, 'lunge', 'low_back_lunge', null, 0, '20m'],
+          ['Mobility (2 rds)', day3Mob, isBoard ? 'cossack' : 'foamRoll', isBoard ? 'cossack' : 'foam_roll', null, 2, '~6m']
         ]},
         { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : ((isBoard ? 'Lateral/rotational edge power, calves & shins, total body, hamstrings' : 'Leg lactate tolerance, upper body, total body, hamstrings') + durTag), items: week === 7
           ? []
           : [
-              [`Warm-up A (${warmRds} rds)`, warmA4, isBoard ? 'latJump' : 'boxJump', isBoard ? 'jump_180' : 'tjt', null, warmRds],
+              [`Warm-up A (${warmRds} rds)`, warmA4, isBoard ? 'latJump' : 'boxJump', isBoard ? 'jump_180' : 'tjt', null, warmRds, '~4m'],
               ['EMOM', isBoard
                 ? `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''} · alternating lateral box jumps`
                 : `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`,
-                isBoard ? 'latJump' : 'boxJump', isBoard ? 'lat_box_jump' : 'tjt', { mode: 'emom', rounds: emomRds }, 0],
-              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBMove, null, liftBRds],
-              ['Hamstrings', hamA, 'bridge', hamMove, null, hamRds]
+                isBoard ? 'latJump' : 'boxJump', isBoard ? 'lat_box_jump' : 'tjt', { mode: 'emom', rounds: emomRds }, 0, `${emomRds}m`],
+              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBMove, null, liftBRds, '~10m'],
+              ['Hamstrings', hamA, 'bridge', hamMove, null, hamRds, '~4m']
             ]
         },
         { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : ((isBoard ? 'Eccentric leg strength, wrist prep, rotational core & adductors' : 'Eccentric leg strength, upper body, chassis integrity') + durTag), items: week === 7
           ? []
           : [
-              [`Warm-up B (${warmRds} rds)`, warmB, isBoard ? 'wristMob' : 'squat', isBoard ? 'wrist_rocks' : 'mini_blaster', null, warmRds],
-              ['Blasters', eccBlock, 'squat', eccMove, { mode: 'rest30' }, eccRds],
-              ['Grind', grind, isBoard ? 'sideCore' : 'plankRow', grindMove, null, grindRds],
-              ['Finish', finishDesc, 'foamRoll', 'foam_roll', null, 0]
+              [`Warm-up B (${warmRds} rds)`, warmB, isBoard ? 'wristMob' : 'squat', isBoard ? 'wrist_rocks' : 'mini_blaster', null, warmRds, '~4m'],
+              ['Blasters', eccBlock, 'squat', eccMove, { mode: 'rest30' }, eccRds, '~12m'],
+              ['Grind', grind, isBoard ? 'sideCore' : 'plankRow', grindMove, null, grindRds, '~10m'],
+              ['Finish', finishDesc, 'foamRoll', 'foam_roll', null, 0, '~3m']
             ]
         }
       ];
@@ -1584,6 +1608,28 @@
     }
     document.getElementById('sheet-close-btn').onclick = closeDemoSheet;
     demoSheet.onclick = (e) => { if (e.target === demoSheet) closeDemoSheet(); };
+    // Swipe-down gesture on bottom sheet header/handle
+    const sheetPanel = demoSheet.querySelector('.sheet-panel');
+    let touchStartY = 0, touchDeltaY = 0, draggingSheet = false;
+    sheetPanel.addEventListener('touchstart', (e) => {
+      if (sheetPanel.scrollTop > 0) return;
+      touchStartY = e.touches[0].clientY;
+      touchDeltaY = 0;
+      draggingSheet = true;
+      sheetPanel.style.transition = 'none';
+    }, { passive: true });
+    sheetPanel.addEventListener('touchmove', (e) => {
+      if (!draggingSheet) return;
+      touchDeltaY = e.touches[0].clientY - touchStartY;
+      if (touchDeltaY > 0) sheetPanel.style.transform = `translateY(${touchDeltaY}px)`;
+    }, { passive: true });
+    sheetPanel.addEventListener('touchend', () => {
+      if (!draggingSheet) return;
+      draggingSheet = false;
+      sheetPanel.style.transition = '';
+      sheetPanel.style.transform = '';
+      if (touchDeltaY > 90) closeDemoSheet();
+    });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeDemoSheet(); });
 
     function updateStageModeUI() {
@@ -2296,9 +2342,11 @@
             <p class="rest-body">No structured training today. Prioritize sleep, hydration, light walking, and mobility so your legs peak for the mountain.</p>
           </div>`;
       } else {
-        sess.items.forEach(([block, desc, anim, moveId, timerCfg, targetRds], i) => {
+        const is30m = state.duration === '30m';
+        sess.items.forEach(([block, desc, anim, moveId, timerCfg, targetRds, budget30m], i) => {
           const isChecked = Boolean(blockChecks[i]);
-          const curRds = Number(blockRounds[i]) || 0;
+          const curRds = targetRds > 0 ? Math.min(targetRds, Number(blockRounds[i]) || 0) : (Number(blockRounds[i]) || 0);
+          const budgetHtml = (is30m && budget30m) ? `<span class="time-budget">${budget30m}</span>` : '';
           const div = document.createElement('div');
           div.className = 'ex-block' + (isChecked ? ' checked' : '');
           let timerBtnHtml = '';
@@ -2320,7 +2368,7 @@
             <button class="block-check" type="button" aria-label="Mark ${block} done">${isChecked ? '✓' : ''}</button>
             <div>
               <div class="ex-head">
-                <div class="ex-title">${block}</div>
+                <div class="ex-title">${block}${budgetHtml}</div>
                 <div class="ex-actions">${timerBtnHtml}<button class="btn-demo" type="button">Demo</button></div>
               </div>
               <ul class="ex-sublist">${formatSubRowsHtml(desc)}</ul>
@@ -2416,6 +2464,8 @@
       const existing = state.logs[sess.key] || {};
       state.logs[sess.key] = {
         ...existing,
+        sport: state.sport,
+        duration: state.duration,
         date: document.getElementById('log-date').value,
         time: document.getElementById('log-time').value,
         rpe: rpeInput.value,
@@ -2551,10 +2601,18 @@
       document.getElementById('timer-start-btn').textContent = 'Pause';
       acquireWakeLock();
 
+      let halfwayBeeped = false;
       timerInterval = setInterval(() => {
         const now = Date.now();
         remaining = (roundEndMs - now) / 1000;
         const secLeft = Math.ceil(remaining);
+        if (document.getElementById('timer-mode').value === 'tjt' && !halfwayBeeped && secLeft === 60) {
+          halfwayBeeped = true;
+          beep(880, 0.11);
+          setTimeout(() => beep(880, 0.11), 160);
+          haptic([20, 40, 20]);
+          showToast('Halfway — 1:00 left!');
+        }
         if (secLeft > 0 && secLeft <= 3 && secLeft !== lastBeepSec) {
           lastBeepSec = secLeft;
           beep(740, 0.08); haptic(18);
@@ -2774,6 +2832,39 @@
         });
         grid.appendChild(row);
       }
+
+      // Recent Session Logs Feed
+      const recentEl = document.getElementById('recent-logs');
+      const loggedItems = Object.entries(state.logs)
+        .filter(([, l]) => l && (l.done || l.rpe || l.notes || l.loads))
+        .sort((a, b) => (b[1].date || '').localeCompare(a[1].date || '') || Number(b[0].slice(1)) - Number(a[0].slice(1)))
+        .slice(0, 8);
+      if (!loggedItems.length) {
+        recentEl.innerHTML = '<div class="sub" style="padding:8px 2px;">Completed sessions will appear here with your RPE, readiness, and notes.</div>';
+      } else {
+        recentEl.innerHTML = '';
+        loggedItems.forEach(([key, l]) => {
+          const sNum = Number(key.slice(1)) || 1;
+          const w = Math.floor((sNum - 1) / 5) + 1;
+          const idx = (sNum - 1) % 5;
+          const div = document.createElement('div');
+          div.className = 'recent-log-item';
+          const modeTag = l.duration === '30m' ? '<span class="time-budget" style="margin-left:0;">30m</span>' : (l.duration === 'full' ? '<span class="chip chip-rd">Full</span>' : '');
+          const rpeTag = l.rpe ? `<span class="chip chip-rep">RPE ${l.rpe}</span>` : '';
+          const readyCls = l.readiness ? l.readiness.toLowerCase() : '';
+          const readyTag = l.readiness ? `<span class="r-pill ${readyCls}" style="padding:1px 7px; font-size:10.5px;">${l.readiness}</span>` : '';
+          const noteLine = [l.loads, l.notes].filter(Boolean).join(' · ');
+          div.innerHTML = `
+            <div class="recent-log-top">
+              <span>${key} · Wk ${w} Day ${idx + 1}${l.done ? ' ✓' : ''}</span>
+              <span class="sub">${l.date || ''}${l.time ? ` · ${l.time}m` : ''}</span>
+            </div>
+            <div class="recent-log-meta">${modeTag}${rpeTag}${readyTag}</div>
+            ${noteLine ? `<div class="recent-log-notes">${noteLine}</div>` : ''}`;
+          div.onclick = () => { haptic(10); jumpToSession(w, idx); };
+          recentEl.appendChild(div);
+        });
+      }
     }
 
     document.getElementById('export-json-btn').onclick = () => {
@@ -2785,9 +2876,9 @@
       showToast('Exported JSON backup ✓');
     };
     document.getElementById('export-csv-btn').onclick = () => {
-      const rows = [['Session', 'Done', 'Date', 'Minutes', 'RPE', 'Readiness', 'Loads/TJT', 'Notes']];
+      const rows = [['Session', 'Done', 'Sport', 'Mode', 'Date', 'Minutes', 'RPE', 'Readiness', 'Loads/TJT', 'Notes']];
       Object.entries(state.logs).forEach(([k, l]) => {
-        rows.push([k, l?.done ? 'yes' : 'no', l?.date || '', l?.time || '', l?.rpe || '', l?.readiness || '', l?.loads || '', l?.notes || '']);
+        rows.push([k, l?.done ? 'yes' : 'no', l?.sport || '', l?.duration || '', l?.date || '', l?.time || '', l?.rpe || '', l?.readiness || '', l?.loads || '', l?.notes || '']);
       });
       const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
