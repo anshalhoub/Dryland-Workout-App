@@ -82,7 +82,7 @@
     .ex-title { font-size: 14px; font-weight: 600; }
     .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
     #viewer-wrap {
-      position: relative; height: 320px; border-radius: 14px; overflow: hidden;
+      position: relative; height: 340px; border-radius: 14px; overflow: hidden;
       background: radial-gradient(circle at 50% 35%, #162235 0%, #070b10 85%);
       border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
@@ -314,7 +314,7 @@
         mistake: 'Common mistake: Landing stiff-legged or rushing without full foot contact.'
       },
       press: {
-        steps: ['Brace core firmly with load resting at shoulder/rack height.', 'Press straight overhead until arms lock out beside ears without arching lower back.', 'Lower under control back to shoulders before starting the next rep.'],
+        steps: ['Brace core firmly with sandbag or DBs resting at shoulder/rack height.', 'Press straight overhead until arms lock out beside ears without arching lower back.', 'Lower under control back to shoulders before starting the next rep.'],
         mistake: 'Common mistake: Over-arching the lower back to push weight out in front.'
       },
       plankRow: {
@@ -326,7 +326,7 @@
         mistake: 'Common mistake: Pushing into the lower back instead of squeezing glutes.'
       },
       hinge: {
-        steps: ['Keep a neutral spine, soft knees, and load held tight to the body.', 'Push hips straight back as torso tilts forward until hamstrings stretch.', 'Snap hips forward to return to tall standing.'],
+        steps: ['Keep a neutral spine, soft knees, and sandbag held tight to the body.', 'Push hips straight back as torso tilts forward until hamstrings stretch.', 'Snap hips forward to return to tall standing.'],
         mistake: 'Common mistake: Rounding the upper/lower back as you bend.'
       },
       twist: {
@@ -334,7 +334,7 @@
         mistake: 'Common mistake: Letting the lower back arch or shifting weight erratically.'
       },
       pullup: {
-        steps: ['Hang with active shoulders and core braced.', 'Drive elbows down toward ribs until chin clears the bar.', 'Lower all the way back to a controlled dead hang.'],
+        steps: ['Hang from the bar with active shoulders and core braced.', 'Drive elbows down toward ribs until chin clears the bar.', 'Lower all the way back to a controlled dead hang.'],
         mistake: 'Common mistake: Cutting the bottom half short or swinging legs excessively.'
       }
     };
@@ -483,7 +483,7 @@
       document.getElementById('coach-mistake').textContent = g.mistake;
     }
 
-    // --- 3D VIEWER WITH REALISTIC ATHLETE, PROPS, GUIDES & 2D FALLBACK ---
+    // --- 3D VIEWER WITH HIERARCHICAL JOINTED ATHLETE & CONTEXTUAL PROPS ---
     const wrap = document.getElementById('viewer-wrap');
     const badge = document.getElementById('viewer-badge');
     const fallbackEl = document.getElementById('viewer-fallback');
@@ -561,57 +561,95 @@
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       resetCameraFn = () => {
-        camera.position.set(2.55, 1.75, 3.25);
+        camera.position.set(2.65, 1.75, 3.2);
         controls.target.set(0, 0.95, 0);
         controls.update();
       };
       resetCameraFn();
 
-      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.05));
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.1));
       const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
       keyLight.position.set(3.5, 5.5, 4); keyLight.castShadow = true; scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
       rimLight.position.set(-3, 3, -3.5); scene.add(rimLight);
 
-      const matFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 4.2), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 }));
+      const matFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 4.4), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92 }));
       matFloor.position.y = -0.02; matFloor.receiveShadow = true; scene.add(matFloor);
       scene.add(new THREE.GridHelper(5.6, 14, 0x334155, 0x1e293b));
 
-      const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.36, 0.66), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
-      boxMesh.position.set(0, 0.18, -0.78); boxMesh.castShadow = true; scene.add(boxMesh);
+      // Contextual Gym Props
+      const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.36, 0.68), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
+      boxMesh.position.set(0, 0.18, -0.78); boxMesh.castShadow = true; boxMesh.receiveShadow = true; scene.add(boxMesh);
 
-      const rig = new THREE.Group();
+      const benchMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+      benchMesh.position.set(0, 0.21, 0.62); benchMesh.castShadow = true; scene.add(benchMesh);
+
+      const rigFrame = new THREE.Group();
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.35 });
+      const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.38, 12), steelMat);
+      postL.position.set(-0.56, 1.19, 0); postL.castShadow = true;
+      const postR = postL.clone(); postR.position.x = 0.56;
+      const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.24, 12), steelMat);
+      crossBar.rotation.z = Math.PI / 2; crossBar.position.set(0, 2.18, 0);
+      rigFrame.add(postL, postR, crossBar);
+      scene.add(rigFrame);
+
+      // Materials
       const shirtMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 });
       const shortsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.52 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
       const glowPrimary = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65 });
-      const glowSec = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.55 });
+      const glowSec = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.52 });
+      const dbMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.55, roughness: 0.35 });
+      const bagMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
 
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.185, 0.46, 8, 16), shirtMat);
-      torso.position.y = 1.24; torso.castShadow = true; rig.add(torso);
-      const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(0.165, 0.16, 6, 12), shortsMat);
-      pelvis.position.y = 0.94; pelvis.castShadow = true; rig.add(pelvis);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), skinMat);
-      head.position.y = 1.69; head.castShadow = true; rig.add(head);
+      // Hierarchical Articulated Athlete
+      const rig = new THREE.Group();
+      const pelvis = new THREE.Group(); pelvis.position.y = 0.96; rig.add(pelvis);
+      const pelvisMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.14, 6, 12), shortsMat);
+      pelvisMesh.rotation.z = Math.PI / 2; pelvisMesh.castShadow = true; pelvis.add(pelvisMesh);
 
-      const makeLimb = (len, mat, r = 0.064) => {
-        const p = new THREE.Group();
-        const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 12), mat);
-        m.position.y = -len / 2; m.castShadow = true; p.add(m);
-        return { pivot: p, mesh: m };
-      };
-      const legL = makeLimb(0.66, shortsMat, 0.072); legL.pivot.position.set(-0.125, 0.92, 0);
-      const legR = makeLimb(0.66, shortsMat, 0.072); legR.pivot.position.set(0.125, 0.92, 0);
-      const armL = makeLimb(0.52, skinMat, 0.056); armL.pivot.position.set(-0.26, 1.47, 0);
-      const armR = makeLimb(0.52, skinMat, 0.056); armR.pivot.position.set(0.26, 1.47, 0);
-      const dbL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.24), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5 }));
-      dbL.position.set(0, -0.56, 0); armL.pivot.add(dbL);
-      const dbR = dbL.clone(); armR.pivot.add(dbR);
-      rig.add(legL.pivot, legR.pivot, armL.pivot, armR.pivot);
+      const spine = new THREE.Group(); spine.position.y = 0.08; pelvis.add(spine);
+      const torsoMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.44, 8, 16), shirtMat);
+      torsoMesh.position.y = 0.28; torsoMesh.castShadow = true; spine.add(torsoMesh);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), skinMat);
+      head.position.y = 0.72; head.castShadow = true; spine.add(head);
+
+      function makeLeg(side) {
+        const hip = new THREE.Group(); hip.position.set(side * 0.13, -0.02, 0);
+        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.36, 6, 12), shortsMat);
+        thigh.position.y = -0.22; thigh.castShadow = true; hip.add(thigh);
+        const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
+        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.36, 6, 12), skinMat);
+        shin.position.y = -0.21; shin.castShadow = true; knee.add(shin);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.22), shoeMat);
+        shoe.position.set(0, -0.45, 0.05); shoe.castShadow = true; knee.add(shoe);
+        pelvis.add(hip);
+        return { hip, knee, thigh, shin };
+      }
+      function makeArm(side) {
+        const sh = new THREE.Group(); sh.position.set(side * 0.25, 0.50, 0);
+        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.25, 6, 12), skinMat);
+        upper.position.y = -0.15; upper.castShadow = true; sh.add(upper);
+        const elbow = new THREE.Group(); elbow.position.y = -0.30; sh.add(elbow);
+        const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.24, 6, 12), skinMat);
+        fore.position.y = -0.14; fore.castShadow = true; elbow.add(fore);
+        const db = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.22), dbMat);
+        db.position.set(0, -0.30, 0); elbow.add(db);
+        spine.add(sh);
+        return { sh, elbow, upper, fore, db };
+      }
+      const legL = makeLeg(-1), legR = makeLeg(1);
+      const armL = makeArm(-1), armR = makeArm(1);
+
+      const sandbag = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.38, 6, 12), bagMat);
+      sandbag.rotation.z = Math.PI / 2; sandbag.position.set(0, 0.54, 0.16); spine.add(sandbag);
       scene.add(rig);
 
       const plumbLine = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.01, 0), new THREE.Vector3(0, 1.95, 0)]),
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.01, 0), new THREE.Vector3(0, 2.05, 0)]),
         new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 0.08, gapSize: 0.06 })
       );
       plumbLine.computeLineDistances();
@@ -624,61 +662,93 @@
         renderer.setSize(wrap.clientWidth, wrap.clientHeight);
       }).observe(wrap);
 
+      function resetPose() {
+        rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
+        pelvis.position.set(0, 0.96, 0); pelvis.rotation.set(0, 0, 0);
+        spine.rotation.set(0, 0, 0);
+        [legL, legR].forEach(l => { l.hip.rotation.set(0,0,0); l.knee.rotation.set(0,0,0); l.thigh.material = shortsMat; l.shin.material = skinMat; });
+        [armL, armR].forEach(a => { a.sh.rotation.set(0,0,0); a.elbow.rotation.set(0,0,0); a.upper.material = skinMat; a.fore.material = skinMat; a.db.visible = false; });
+        torsoMesh.material = shirtMat;
+        sandbag.visible = false;
+      }
+
       (function loop() {
         requestAnimationFrame(loop);
         controls.update();
         plumbLine.visible = showGuides;
         boxMesh.visible = currentAnim === 'boxJump';
-        const showDB = currentAnim === 'plankRow' || currentAnim === 'press';
-        dbL.visible = dbR.visible = showDB;
+        benchMesh.visible = currentAnim === 'bridge';
+        rigFrame.visible = currentAnim === 'pullup';
 
         if (!animPaused && frozenPhase === null) clockT += 0.04 * playbackSpeed;
         const pIdx = Math.floor(((clockT * 2.2) % (Math.PI * 2)) / (Math.PI / 2)) % 4;
         if (frozenPhase === null) syncPhaseUI(pIdx);
 
         const s = Math.sin(clockT * 2.2);
-        rig.rotation.set(0, 0, 0); rig.position.set(0, 0, 0); torso.rotation.set(0, 0, 0);
-        legL.pivot.rotation.set(0, 0, 0); legR.pivot.rotation.set(0, 0, 0);
-        armL.pivot.rotation.set(0, 0, 0); armR.pivot.rotation.set(0, 0, 0);
-        legL.mesh.material = legR.mesh.material = shortsMat;
-        armL.mesh.material = armR.mesh.material = skinMat;
+        const k = (s + 1) * 0.5;
+        resetPose();
 
         if (currentAnim === 'boxJump') {
           const hop = Math.max(0, s);
-          rig.position.set(0, hop * 0.45, -hop * 0.56);
-          legL.pivot.rotation.x = legR.pivot.rotation.x = -hop * 0.92;
-          armL.pivot.rotation.x = armR.pivot.rotation.x = -hop * 1.15;
-          legL.mesh.material = legR.mesh.material = glowPrimary;
+          pelvis.position.set(0, 0.96 + hop * 0.36 - (1 - hop) * 0.08, -hop * 0.58);
+          spine.rotation.x = 0.22 + (1 - hop) * 0.14;
+          legL.hip.rotation.x = legR.hip.rotation.x = -0.35 - hop * 0.62;
+          legL.knee.rotation.x = legR.knee.rotation.x = 0.45 + hop * 0.72;
+          armL.sh.rotation.x = armR.sh.rotation.x = 0.45 - hop * 1.45;
+          legL.thigh.material = legR.thigh.material = glowPrimary;
+        } else if (currentAnim === 'squat') {
+          pelvis.position.y = 0.96 - k * 0.38;
+          spine.rotation.x = k * 0.34;
+          legL.hip.rotation.x = legR.hip.rotation.x = -k * 1.15;
+          legL.knee.rotation.x = legR.knee.rotation.x = k * 1.55;
+          armL.sh.rotation.x = armR.sh.rotation.x = -k * 1.25;
+          legL.thigh.material = legR.thigh.material = glowPrimary;
+          torsoMesh.material = glowSec;
         } else if (currentAnim === 'press') {
-          const p = Math.max(0, s);
-          armL.pivot.rotation.x = armR.pivot.rotation.x = -Math.PI * (0.4 + p * 0.56);
-          armL.mesh.material = armR.mesh.material = glowPrimary;
+          sandbag.visible = true;
+          sandbag.position.set(0, 0.56 + k * 0.44, 0.18 - k * 0.14);
+          armL.sh.rotation.x = armR.sh.rotation.x = -Math.PI * (0.45 + k * 0.52);
+          armL.elbow.rotation.x = armR.elbow.rotation.x = -Math.PI * (0.55 - k * 0.48);
+          armL.upper.material = armR.upper.material = glowPrimary;
+          torsoMesh.material = glowSec;
         } else if (currentAnim === 'plankRow') {
-          rig.rotation.x = Math.PI / 2.2; rig.position.y = 0.55;
-          armL.pivot.rotation.x = -0.35 + s * 0.38; armR.pivot.rotation.x = -0.35 - s * 0.38;
-          armL.mesh.material = armR.mesh.material = glowPrimary;
-          torso.material = glowSec;
+          rig.rotation.x = Math.PI / 2.25; rig.position.set(0, 0.48, -0.32);
+          armL.db.visible = armR.db.visible = true;
+          const rowL = Math.max(0, s), rowR = Math.max(0, -s);
+          armL.sh.rotation.x = -Math.PI / 2 + rowL * 0.95; armL.elbow.rotation.x = -rowL * 1.15;
+          armR.sh.rotation.x = -Math.PI / 2 + rowR * 0.95; armR.elbow.rotation.x = -rowR * 1.15;
+          armL.upper.material = armR.upper.material = glowPrimary;
+          torsoMesh.material = glowSec;
         } else if (currentAnim === 'bridge') {
-          rig.rotation.x = Math.PI / 2; rig.position.y = 0.25 + Math.max(0, s) * 0.22;
-          legL.mesh.material = legR.mesh.material = glowPrimary;
+          rig.rotation.x = -Math.PI / 2; rig.position.set(0, 0.24, -0.15);
+          pelvis.position.z = -0.12 - k * 0.24;
+          legL.hip.rotation.x = legR.hip.rotation.x = -0.85 + k * 0.42;
+          legL.knee.rotation.x = legR.knee.rotation.x = 1.25 - k * 0.22;
+          legL.thigh.material = legR.thigh.material = glowPrimary;
+          legL.shin.material = legR.shin.material = glowPrimary;
         } else if (currentAnim === 'hinge') {
-          torso.rotation.x = 0.32 + Math.max(0, s) * 0.58;
-          legL.mesh.material = legR.mesh.material = glowSec;
+          sandbag.visible = true;
+          pelvis.position.z = -k * 0.18;
+          spine.rotation.x = k * 0.98;
+          legL.hip.rotation.x = legR.hip.rotation.x = -k * 0.18;
+          legL.knee.rotation.x = legR.knee.rotation.x = k * 0.24;
+          legL.thigh.material = legR.thigh.material = glowSec;
+          torsoMesh.material = glowPrimary;
         } else if (currentAnim === 'twist') {
-          torso.rotation.y = s * 0.65;
-          torso.material = glowPrimary;
+          pelvis.position.y = 0.62;
+          legL.knee.rotation.x = 1.45; legR.hip.rotation.x = -1.2; legR.knee.rotation.x = 1.35;
+          armL.db.visible = true;
+          spine.rotation.y = s * 0.72;
+          armL.sh.rotation.set(-0.9, -s * 0.25, 0); armR.sh.rotation.set(-0.9, s * 0.25, 0);
+          torsoMesh.material = glowPrimary;
         } else if (currentAnim === 'pullup') {
-          rig.position.y = Math.max(0, s) * 0.35;
-          armL.pivot.rotation.x = armR.pivot.rotation.x = Math.PI;
-          armL.mesh.material = armR.mesh.material = glowPrimary;
-        } else {
-          const d = Math.max(0, s);
-          rig.position.y = -d * 0.32;
-          legL.pivot.rotation.x = legR.pivot.rotation.x = -d * 0.85;
-          armL.pivot.rotation.x = armR.pivot.rotation.x = -d * 0.7;
-          legL.mesh.material = legR.mesh.material = glowPrimary;
-          torso.material = shirtMat;
+          pelvis.position.y = 0.98 + k * 0.42;
+          armL.sh.rotation.x = armR.sh.rotation.x = -Math.PI;
+          armL.elbow.rotation.x = armR.elbow.rotation.x = -k * 1.1;
+          armL.upper.material = armR.upper.material = glowPrimary;
+          torsoMesh.material = glowSec;
         }
+
         renderer.render(scene, camera);
       })();
     } catch {
