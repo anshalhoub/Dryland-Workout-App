@@ -3,143 +3,278 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d14" />
-  <title>Dryland Ski Prep 3D Tracker</title>
+  <meta name="theme-color" content="#080c14" />
+  <title>Dryland Ski Prep · 3D Coach & Tracker</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
-      --bg: #090d14;
-      --panel: rgba(19, 27, 38, 0.88);
-      --panel-2: #182231;
-      --text: #f1f5f9;
+      --bg: #080c14;
+      --bg-grad: radial-gradient(120% 80% at 50% 0%, #142238 0%, #080c14 55%);
+      --panel: rgba(17, 24, 39, 0.86);
+      --panel-solid: #111827;
+      --panel-2: #172133;
+      --panel-3: #1e293b;
+      --text: #f8fafc;
+      --text-2: #cbd5e1;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
+      --accent-glow: rgba(56, 189, 248, 0.22);
+      --accent-2: #10b981;
       --warn: #f59e0b;
-      --border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --radius: 16px;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #132033 0%, var(--bg) 52%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 92px;
+      padding-bottom: 96px;
       min-height: 100vh;
+      line-height: 1.4;
     }
+
+    /* Header */
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(9,13,20,.92); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(8, 12, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    h1 { font-size: 16px; margin: 0; letter-spacing: -0.01em; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: grid; place-items: center; color: #04101c; font-weight: 900; font-size: 15px;
+      box-shadow: 0 4px 14px rgba(56,189,248,0.28);
+      flex-shrink: 0;
+    }
+    h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
     .sub { font-size: 12px; color: var(--muted); }
+
     .seg-toggle {
       display: inline-flex; background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 999px; padding: 3px; gap: 2px;
+      border-radius: 999px; padding: 3px; gap: 2px; flex-shrink: 0;
     }
     .seg-toggle button {
       border: none; background: transparent; color: var(--muted);
-      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; min-height: 28px; cursor: pointer;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      min-height: 28px; cursor: pointer; transition: all .18s ease;
     }
-    .seg-toggle button.active { background: var(--accent); color: #051018; }
-    .pill {
-      background: var(--panel-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 999px; padding: 6px 11px; font-size: 12px;
+    .seg-toggle button.active {
+      background: var(--accent); color: #04101c;
+      box-shadow: 0 2px 8px rgba(56,189,248,0.35);
     }
-    .pill.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: var(--accent); }
-    main { padding: 14px; max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
-    .grid { display: grid; gap: 12px; }
+
+    main { padding: 14px; max-width: 880px; margin: 0 auto; display: grid; gap: 14px; }
+    .grid { display: grid; gap: 14px; }
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.22);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
     }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .progress-bar-wrap {
-      height: 7px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; margin-top: 8px;
-    }
-    .progress-bar-fill {
-      height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease;
-    }
-    label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 420px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Controls */
+    label { display: grid; gap: 5px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     input, select, textarea, button {
       font: inherit; color: var(--text);
       background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 11px;
+      border-radius: 11px; padding: 10px 12px;
+      transition: border-color .15s ease, background .15s ease, transform .1s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
     button { cursor: pointer; font-weight: 600; min-height: 40px; }
-    button.primary { background: var(--accent); color: #051018; border: none; }
-    button.success { background: var(--accent-2); color: #05180c; border: none; }
-    .ex-item {
-      border: 1px solid var(--border); background: var(--panel-2);
-      border-radius: 12px; padding: 10px 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      transition: border-color .15s ease, background .15s ease;
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #04101c; border: none;
+      box-shadow: 0 4px 14px rgba(14,165,233,0.3);
     }
-    .ex-item.active { border-color: var(--accent); background: rgba(56,189,248,.10); }
-    .ex-title { font-size: 14px; font-weight: 600; }
-    .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    button.success {
+      background: linear-gradient(135deg, #22c55e, #10b981); color: #03150b; border: none;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.28);
+    }
+
+    /* Session Meta Bar */
+    .session-selectors { display: grid; grid-template-columns: 115px 1fr; gap: 8px; margin-bottom: 10px; }
+    .meta-strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+    }
+    .badge-emom {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--accent);
+    }
+    .progress-meta { flex: 1; max-width: 190px; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .progress-bar-wrap { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s ease; }
+
+    /* Exercise Cards */
+    .ex-item {
+      border: 1px solid var(--border); background: rgba(23, 33, 51, 0.72);
+      border-radius: 13px; padding: 11px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      cursor: pointer; transition: all .16s ease;
+    }
+    .ex-item:hover { border-color: var(--border-strong); background: var(--panel-2); }
+    .ex-item.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(23,33,51,0.92));
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.25);
+    }
+    .ex-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .btn-3d {
+      flex-shrink: 0; padding: 6px 12px; min-height: 32px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+      background: var(--panel-3); border: 1px solid var(--border-strong); color: var(--text-2);
+    }
+    .ex-item.active .btn-3d { background: var(--accent); color: #04101c; border-color: var(--accent); }
+
+    /* 3D Stage & Toolbar */
+    .toolbar-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .tool-btn {
+      padding: 7px 4px; min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text-2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tool-btn.active {
+      background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent);
+    }
     #viewer-wrap {
       position: relative; height: 340px; border-radius: 14px; overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #162235 0%, #070b10 85%);
-      border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #182740 0%, #070b12 85%);
+      border: 1px solid var(--border-strong);
+      touch-action: none;
     }
+    #viewer-wrap canvas { display: block; width: 100%; height: 100%; }
+    #fallback-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
     #viewer-badge {
-      position: absolute; top: 10px; left: 10px; z-index: 3;
-      background: rgba(9,13,20,.82); border: 1px solid var(--border);
-      border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--text);
+      position: absolute; top: 10px; left: 10px; z-index: 4;
+      background: rgba(8, 12, 20, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text);
       pointer-events: none;
     }
     #muscle-legend {
-      position: absolute; top: 10px; right: 10px; z-index: 3;
-      display: flex; gap: 8px; background: rgba(9,13,20,.78); border: 1px solid var(--border);
-      border-radius: 999px; padding: 4px 9px; font-size: 10px; color: var(--muted); pointer-events: none;
+      position: absolute; top: 10px; right: 10px; z-index: 4;
+      display: flex; gap: 8px; align-items: center;
+      background: rgba(8, 12, 20, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; font-weight: 600; color: var(--text-2);
+      pointer-events: none;
     }
-    .dot-p, .dot-s { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+    .dot-p, .dot-s { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
     .dot-p { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
     .dot-s { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
-    #fallback-canvas { width: 100%; height: 100%; display: none; }
-    .phase-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+    #viewer-fallback {
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 4;
+      text-align: center; font-size: 11px; color: var(--text-2);
+      background: rgba(8, 12, 20, 0.84); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; pointer-events: none;
     }
+
+    .phase-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .phase-btn {
-      font-size: 11px; padding: 7px 4px; min-height: 32px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; padding: 8px 4px; min-height: 34px; border-radius: 10px;
       background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
     }
-    .phase-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,.14); }
-    .coach-box {
-      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
-      font-size: 12px; line-height: 1.45;
+    .phase-btn.active {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
     }
-    .coach-box ol { margin: 6px 0 0 18px; padding: 0; color: var(--text); }
-    .coach-box li { margin-bottom: 3px; }
-    .timer-big { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .coach-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 13px;
+      background: rgba(11, 18, 30, 0.85); border: 1px solid var(--border);
+      font-size: 12.5px; line-height: 1.5;
+    }
+    .coach-box-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; color: var(--accent); font-size: 12px; margin-bottom: 6px;
+    }
+    .coach-box ol { margin: 0 0 0 18px; padding: 0; color: var(--text-2); }
+    .coach-box li { margin-bottom: 4px; }
+    .coach-mistake {
+      margin-top: 8px; padding: 7px 10px; border-radius: 9px;
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.24);
+      font-size: 12px; color: #fcd34d;
+    }
+
+    /* Log & Timer */
+    .done-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+      color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0;
+    }
+    .done-pill input { width: 18px; height: 18px; accent-color: var(--accent-2); margin: 0; padding: 0; }
+    .timer-big { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
+    .status-note { font-size: 12px; font-weight: 600; color: var(--accent-2); min-height: 16px; }
+
+    /* Bottom Nav */
     nav.bottom {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(9,13,20,.96); backdrop-filter: blur(12px);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(8, 12, 20, 0.94); backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
     }
     nav.bottom button {
-      background: transparent; border: none; color: var(--muted);
-      font-size: 11px; padding: 6px 4px; display: grid; justify-items: center; gap: 3px; min-height: 46px;
+      position: relative; background: transparent; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600; padding: 6px 4px;
+      display: grid; justify-items: center; gap: 4px; min-height: 48px; border-radius: 10px;
     }
     nav.bottom button.active { color: var(--accent); }
+    nav.bottom button.active::before {
+      content: ""; position: absolute; top: -6px; width: 28px; height: 3px;
+      border-radius: 999px; background: var(--accent);
+    }
     nav.bottom svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; }
     .hidden { display: none; }
-    .status-note { font-size: 12px; color: var(--accent-2); min-height: 16px; }
+    .pill {
+      background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Dryland Ski Prep</h1>
-      <div class="sub">7-Week Plan · 3D Coach &amp; Log</div>
+    <div class="brand">
+      <div class="brand-icon">3D</div>
+      <div>
+        <h1>Dryland Ski Prep</h1>
+        <div class="sub">7-Week Plan · Coach &amp; Log</div>
+      </div>
     </div>
     <div class="seg-toggle" role="group" aria-label="Load preset">
       <button id="prof-men" class="active" data-profile="men">Men 60/25</button>
@@ -150,54 +285,70 @@
   <main>
     <section id="tab-workout" class="grid">
       <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div class="row">
-            <select id="week-select" aria-label="Week"></select>
-            <select id="session-select" aria-label="Session"></select>
+        <div class="session-selectors">
+          <select id="week-select" aria-label="Week"></select>
+          <select id="session-select" aria-label="Session"></select>
+        </div>
+        <div class="meta-strip">
+          <div class="badge-emom" id="emom-target-pill">EMOM: -- reps</div>
+          <div class="progress-meta">
+            <div class="progress-labels">
+              <span>Plan Progress</span>
+              <span id="top-progress-text">0 / 35</span>
+            </div>
+            <div class="progress-bar-wrap" aria-label="35-session plan progress">
+              <div class="progress-bar-fill" id="top-progress-fill"></div>
+            </div>
           </div>
-          <span class="pill" id="emom-target-pill">EMOM: -- reps</span>
         </div>
-        <div class="progress-bar-wrap" aria-label="35-session plan progress">
-          <div class="progress-bar-fill" id="top-progress-fill"></div>
-        </div>
-        <div class="sub" id="session-focus" style="margin-top:8px;"></div>
+        <div class="sub" id="session-focus" style="margin-bottom:6px;"></div>
         <div id="exercise-list"></div>
       </div>
 
-      <div class="card">
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+      <div class="card" id="coach-card">
+        <div class="card-header" style="margin-bottom:10px;">
           <div>
-            <div class="ex-title" id="active-ex-name">Select an exercise for 3D preview</div>
+            <div class="ex-title" id="active-ex-name" style="font-size:16px;">Select an exercise</div>
             <div class="ex-meta" id="active-ex-cue">Drag to orbit · Pinch to zoom · Tap a phase to freeze</div>
           </div>
-          <div class="row">
-            <button id="toggle-guides-btn" class="pill active">Guides: ON</button>
-            <button id="toggle-speed-btn" class="pill">1× Speed</button>
-            <button id="reset-cam-btn" class="pill">Reset View</button>
-            <button id="toggle-anim-btn" class="pill">Pause 3D</button>
-          </div>
         </div>
+
+        <div class="toolbar-4">
+          <button id="toggle-guides-btn" class="tool-btn active">Guides: ON</button>
+          <button id="toggle-speed-btn" class="tool-btn">1× Speed</button>
+          <button id="reset-cam-btn" class="tool-btn">Reset View</button>
+          <button id="toggle-anim-btn" class="tool-btn">Pause</button>
+        </div>
+
         <div id="viewer-wrap">
-          <div id="viewer-badge">Mode: squat</div>
+          <div id="viewer-badge">Loading…</div>
           <div id="muscle-legend"><span><i class="dot-p"></i>Primary</span><span><i class="dot-s"></i>Secondary</span></div>
           <canvas id="fallback-canvas"></canvas>
-          <div class="sub" id="viewer-fallback">Loading 3D coach… (timers &amp; logs still work offline)</div>
+          <div id="viewer-fallback">Loading 3D coach…</div>
         </div>
+
         <div class="phase-strip" aria-label="Rep phase selector">
           <button class="phase-btn active" data-phase="0">1. Setup</button>
           <button class="phase-btn" data-phase="1">2. Load</button>
           <button class="phase-btn" data-phase="2">3. Drive</button>
           <button class="phase-btn" data-phase="3">4. Reset</button>
         </div>
-        <div class="coach-box" id="coach-box">
-          <div style="font-weight:700; color:var(--accent);">How to Do It (Beginner Steps)</div>
+
+        <div class="coach-box">
+          <div class="coach-box-head">
+            <span>How to Do It (Beginner Steps)</span>
+            <span id="coach-engine-tag" style="color:var(--muted); font-weight:600; font-size:11px;"></span>
+          </div>
           <ol id="coach-steps"></ol>
-          <div class="sub" id="coach-mistake" style="margin-top:6px; color:#fbbf24;"></div>
+          <div class="coach-mistake" id="coach-mistake"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="ex-title" style="margin-bottom:8px;">Session Log</div>
+        <div class="card-header">
+          <h2 class="section-title">Session Log</h2>
+          <span class="status-note" id="save-status" aria-live="polite"></span>
+        </div>
         <div class="grid-2">
           <label>Date <input type="date" id="log-date" /></label>
           <label>Time (min) <input type="number" id="log-time" placeholder="45" /></label>
@@ -205,22 +356,19 @@
           <label>Loads / TJT Reps <input type="text" id="log-loads" placeholder="60#, 25# DBs, 14/min" /></label>
         </div>
         <label style="margin-top:10px;">Notes / Mobility <textarea id="log-notes" rows="2" placeholder="Legs, walk/mobility, scaling..."></textarea></label>
-        <div class="row" style="margin-top:10px; justify-content:space-between;">
-          <label class="row" style="color:var(--text); cursor:pointer;">
-            <input type="checkbox" id="log-done" style="width:18px;height:18px;" /> Mark Session Done
+        <div class="row" style="margin-top:12px; justify-content:space-between;">
+          <label class="done-pill">
+            <input type="checkbox" id="log-done" /> Mark Session Done
           </label>
-          <div class="row">
-            <span class="status-note" id="save-status" aria-live="polite"></span>
-            <button class="success" id="save-log-btn">Save Log</button>
-          </div>
+          <button class="success" id="save-log-btn" style="padding:10px 20px;">Save Log</button>
         </div>
       </div>
     </section>
 
     <section id="tab-timers" class="grid hidden">
       <div class="card">
-        <div class="ex-title">TJT Max Records (2-Min Assessment)</div>
-        <div class="grid-2" style="margin-top:8px;">
+        <h2 class="section-title" style="margin-bottom:10px;">TJT Max Records (2-Min Assessment)</h2>
+        <div class="grid-2">
           <label>Session 1 Max (Wks 1–3) <input type="number" id="tjt-s1" min="0" /></label>
           <label>Session 16 Max (Wks 4–6) <input type="number" id="tjt-s16" min="0" /></label>
           <label>Session 31 Max (Wk 7) <input type="number" id="tjt-s31" min="0" /></label>
@@ -229,13 +377,13 @@
       </div>
 
       <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div class="ex-title">Interval Timer (EMOM / 2-Min Test)</div>
-          <label class="row" style="color:var(--text); cursor:pointer;">
+        <div class="card-header">
+          <h2 class="section-title">Interval Timer (EMOM / 2-Min Test)</h2>
+          <label class="done-pill" style="padding:5px 10px; font-size:12px;">
             <input type="checkbox" id="sound-toggle" checked /> Beeps
           </label>
         </div>
-        <div class="grid-2" style="margin-top:8px;">
+        <div class="grid-2">
           <label>Mode
             <select id="timer-mode">
               <option value="emom">EMOM (60s rounds)</option>
@@ -244,17 +392,17 @@
           </label>
           <label>Rounds (EMOM) <input type="number" id="timer-rounds" value="20" min="1" max="40" /></label>
         </div>
-        <div class="row" style="justify-content:space-between; margin-top:14px;">
+        <div class="row" style="justify-content:space-between; margin-top:16px;">
           <div>
             <div class="timer-big" id="timer-display" aria-live="polite">01:00</div>
-            <div class="sub" id="timer-round-label">Round 1 / 20</div>
+            <div class="sub" id="timer-round-label" style="margin-top:4px;">Round 1 / 20</div>
           </div>
           <div class="row">
-            <button class="primary" id="timer-start-btn">Start</button>
+            <button class="primary" id="timer-start-btn" style="padding:10px 22px;">Start</button>
             <button id="timer-reset-btn">Reset</button>
           </div>
         </div>
-        <div class="row" style="margin-top:12px;">
+        <div class="row" style="margin-top:14px;">
           <input type="number" id="tjt-test-reps" min="0" placeholder="2-min TJT reps" style="max-width:160px;" />
           <button class="pill" id="apply-tjt-btn">Save 120s Reps to Log</button>
           <span class="status-note" id="timer-status" aria-live="polite"></span>
@@ -264,15 +412,20 @@
 
     <section id="tab-moves" class="grid hidden">
       <div class="card">
-        <div class="ex-title">Key Moves &amp; Counting Rules</div>
+        <div class="card-header" style="margin-bottom:6px;">
+          <div>
+            <h2 class="section-title">Key Moves &amp; Counting Rules</h2>
+            <div class="sub">Tap any move to launch its 3D coach &amp; beginner breakdown</div>
+          </div>
+        </div>
         <div id="key-moves-list"></div>
       </div>
     </section>
 
     <section id="tab-data" class="grid hidden">
       <div class="card">
-        <div class="ex-title">Progress &amp; Backup</div>
-        <div class="sub" id="completion-stats" style="margin:6px 0 12px;"></div>
+        <h2 class="section-title">Progress &amp; Backup</h2>
+        <div class="sub" id="completion-stats" style="margin:6px 0 14px;"></div>
         <div class="row">
           <button id="export-json-btn">Export JSON</button>
           <button id="export-csv-btn">Export CSV</button>
@@ -306,36 +459,114 @@
   <script type="module">
     const ANIM_GUIDES = {
       squat: {
-        steps: ['Stand shoulder-width with toes slightly turned out and chest tall.', 'Sit hips back and down until thighs approach parallel, knees tracking over toes.', 'Drive through full foot to stand tall and lock hips smoothly.'],
-        mistake: 'Common mistake: Letting knees cave inward or heels lift off the floor.'
+        label: 'Squat / Leg Blaster',
+        phases: ['1. Stance', '2. Descend', '3. Drive Up', '4. Lockout'],
+        steps: [
+          'Stand shoulder-width apart with toes slightly turned out and chest tall.',
+          'Sit hips back and down until thighs reach parallel, keeping knees tracking over toes.',
+          'Drive smoothly through your full foot to stand tall and finish with glutes engaged.'
+        ],
+        mistake: 'Common mistake: Letting knees cave inward or heels peel off the ground.'
+      },
+      lunge: {
+        label: 'Overhead Lunge',
+        phases: ['1. Tall Setup', '2. Step & Drop', '3. Hold / Stabilize', '4. Return'],
+        steps: [
+          'Lock arms straight overhead with ribs tucked down and core braced.',
+          'Step into a controlled lunge, lowering back knee smoothly toward the floor.',
+          'Keep torso upright and drive through the front heel to return to start.'
+        ],
+        mistake: 'Common mistake: Over-arching the lower back or letting the front knee wobble inward.'
       },
       boxJump: {
-        steps: ['Stand facing the 12–15" box, feet hip-width apart, arms cocked back.', 'Dip hips slightly and explode upward, swinging arms forward.', 'Land softly with both feet flat on the box, absorb in a quarter squat, step or jump back cleanly.'],
-        mistake: 'Common mistake: Landing stiff-legged or rushing without full foot contact.'
+        label: 'TJT Box Jump',
+        phases: ['1. Load Hips', '2. Explode', '3. Soft Land', '4. Step Down'],
+        steps: [
+          'Stand facing the 12–15" box with feet hip-width apart and arms swung back.',
+          'Dip quickly into a quarter squat and explode upward, swinging arms forward.',
+          'Land softly with both feet flat on top of the box, absorb the landing, then step/hop down.'
+        ],
+        mistake: 'Common mistake: Landing stiff-legged or cutting the jump short without full foot contact.'
       },
       press: {
-        steps: ['Brace core firmly with sandbag or DBs resting at shoulder/rack height.', 'Press straight overhead until arms lock out beside ears without arching lower back.', 'Lower under control back to shoulders before starting the next rep.'],
-        mistake: 'Common mistake: Over-arching the lower back to push weight out in front.'
+        label: 'Clean & Press',
+        phases: ['1. Rack Load', '2. Dip / Brace', '3. Press Up', '4. Lower'],
+        steps: [
+          'Hold the sandbag or dumbbells firmly at shoulder height with core tight.',
+          'Press straight overhead until arms lock out beside your ears without flaring ribs.',
+          'Lower under control back to the shoulders before starting the next rep.'
+        ],
+        mistake: 'Common mistake: Leaning backward and arching the lower back to finish the press.'
+      },
+      manMaker: {
+        label: 'Renegade Man Maker',
+        phases: ['1. Push-Up', '2. Row L & R', '3. Stand & Clean', '4. Push Press'],
+        steps: [
+          'Start in a high plank on dumbbells: perform 1 strict push-up with a rigid core.',
+          'Row the right dumbbell to your hip, then the left dumbbell—keep hips square to the floor.',
+          'Hop feet forward outside your hands, stand tall while cleaning DBs to shoulders, and press overhead.'
+        ],
+        mistake: 'Common mistake: Twisting hips sideways during the rows or rounding the back during the clean.'
       },
       plankRow: {
-        steps: ['Hold a rigid high plank with hands/DBs under shoulders and feet slightly wider than hips.', 'Pull one elbow straight up toward your hip while resisting torso rotation.', 'Lower with control and repeat on the opposite side.'],
-        mistake: 'Common mistake: Twisting hips open to yank the dumbbell upward.'
+        label: 'Plank Row / Scotty Bob',
+        phases: ['1. Plank Set', '2. Push-Up', '3. Row Left', '4. Row Right'],
+        steps: [
+          'Set a strong plank on dumbbells with hands under shoulders and feet slightly wider than hips.',
+          'Perform a controlled push-up, then pull one elbow straight back toward your hip.',
+          'Keep hips locked parallel to the floor as you alternate sides.'
+        ],
+        mistake: 'Common mistake: Letting hips sag toward the floor or twisting your torso to yank the weight.'
       },
       bridge: {
-        steps: ['Lie on your back with heels anchored on the bench or floor.', 'Brace abs and squeeze glutes/hamstrings to drive hips into a straight line from knees to shoulders.', 'Pause briefly at the top, then lower hips smoothly without crashing.'],
-        mistake: 'Common mistake: Pushing into the lower back instead of squeezing glutes.'
+        label: 'Hamstring Leg Curl / Bridge',
+        phases: ['1. Heels Set', '2. Brace Core', '3. Hip Drive', '4. Lower'],
+        steps: [
+          'Lie on your back with heels anchored firmly on the bench and arms flat at your sides.',
+          'Squeeze glutes and hamstrings to drive hips up into a straight line from knees to shoulders.',
+          'Pause briefly at the top, then lower hips smoothly with control.'
+        ],
+        mistake: 'Common mistake: Hyperextending the lower back instead of driving through the hamstrings.'
       },
       hinge: {
-        steps: ['Keep a neutral spine, soft knees, and sandbag held tight to the body.', 'Push hips straight back as torso tilts forward until hamstrings stretch.', 'Snap hips forward to return to tall standing.'],
-        mistake: 'Common mistake: Rounding the upper/lower back as you bend.'
+        label: 'Hip Hinge / Good Morning',
+        phases: ['1. Tall Spine', '2. Push Hips Back', '3. Hamstring Load', '4. Snap Tall'],
+        steps: [
+          'Stand with soft knees, proud chest, and load braced tightly against your upper back or chest.',
+          'Push your hips straight backward while keeping your spine completely flat.',
+          'Stop when you feel a strong hamstring stretch, then drive hips forward to stand.'
+        ],
+        mistake: 'Common mistake: Bending the knees like a squat or rounding the lower back.'
       },
       twist: {
-        steps: ['Keep hips square and core braced in a tall kneeling or athletic stance.', 'Rotate through the ribcage/shoulders smoothly across the body.', 'Control the return without swinging the hips.'],
-        mistake: 'Common mistake: Letting the lower back arch or shifting weight erratically.'
+        label: 'Kneeling Slasher',
+        phases: ['1. Half-Kneel', '2. Load Low', '3. Slash Across', '4. Control Back'],
+        steps: [
+          'Take a tall half-kneeling stance with glute squeezed and torso upright.',
+          'Hold the dumbbell with both hands and sweep diagonally across your body from hip to opposite shoulder.',
+          'Rotate through your ribcage and shoulders while keeping your hips steady.'
+        ],
+        mistake: 'Common mistake: Leaning side-to-side or swinging momentum from the lower back.'
       },
       pullup: {
-        steps: ['Hang from the bar with active shoulders and core braced.', 'Drive elbows down toward ribs until chin clears the bar.', 'Lower all the way back to a controlled dead hang.'],
-        mistake: 'Common mistake: Cutting the bottom half short or swinging legs excessively.'
+        label: 'Strict Pull-Up',
+        phases: ['1. Active Hang', '2. Pull Elbows', '3. Chin Over', '4. Lower'],
+        steps: [
+          'Grip the bar slightly wider than shoulders and pull shoulder blades down into an active hang.',
+          'Drive elbows down toward your ribs until your chin clears the bar.',
+          'Lower smoothly all the way back to straight arms before the next rep.'
+        ],
+        mistake: 'Common mistake: Kicking legs for momentum or stopping halfway down.'
+      },
+      foamRoll: {
+        label: 'Foam Roll Complex',
+        phases: ['1. Position', '2. Roll Forward', '3. Pause Tight Spot', '4. Roll Back'],
+        steps: [
+          'Support your bodyweight with hands/feet while resting target muscles over the foam roller.',
+          'Roll slowly back and forth for ~30 seconds per muscle group (back, glutes, hams, quads).',
+          'Breathe steadily and pause briefly on tender spots instead of rolling rapidly.'
+        ],
+        mistake: 'Common mistake: Rolling too fast or holding your breath over tight areas.'
       }
     };
 
@@ -348,18 +579,18 @@
       { id: 'slasher', name: 'Kneeling Slasher', cue: '10 to right, swap knees, 10 to left with DB.', anim: 'twist' },
       { id: 'sandbag_cp', name: 'Sandbag Clean & Press / Burpee', cue: 'Clean sandbag to shoulders and press overhead; scale to hit reps.', anim: 'press' },
       { id: 'pullup', name: 'Pull-ups / Chin-ups / Mixed', cue: 'Strict reps; scale to hit prescribed count.', anim: 'pullup' },
-      { id: 'spectacular', name: 'Mr. Spectacular', cue: '2-hand DB clean & press, set down, walk out, 1 push-up, walk back = 1 rep.', anim: 'press' },
+      { id: 'spectacular', name: 'Mr. Spectacular', cue: '2-hand DB clean & press, set down, walk out, 1 push-up, walk back = 1 rep.', anim: 'manMaker' },
       { id: 'drag', name: 'Backwards Sandbag Drag', cue: 'On all fours, pull back R then L = 1 rep.', anim: 'plankRow' },
       { id: 'good_morning', name: 'Sandbag Good Morning', cue: 'Hinge at hips with flat back, sandbag loaded.', anim: 'hinge' },
       { id: 'getup_run', name: 'Sandbag Get-up & Run / Toss & Chase', cue: 'Get-up, 40 ft run, switch shoulders each round; toss & chase = 1 rep/toss.', anim: 'press' },
       { id: 'crawl', name: 'DB Crawl / Pass-Through', cue: 'Slide/pass DBs in plank; R + L = 1 rep.', anim: 'plankRow' },
-      { id: 'man_maker', name: 'Renegade Man Maker', cue: 'Push-up, row R, row L, stand, clean, push press.', anim: 'press' },
+      { id: 'man_maker', name: 'Renegade Man Maker', cue: 'Push-up, row R, row L, stand, clean, push press.', anim: 'manMaker' },
       { id: 'founder', name: '15/15 Standing Founder', cue: '15s hands at sides, 15s arms overhead hinge.', anim: 'hinge' },
-      { id: 'toe_touch', name: '3/3/3 Toe Touch Complex', cue: '3 toes-up, 3 heels-up, 3 flat with roller/towel pinched.', anim: 'squat' },
+      { id: 'toe_touch', name: '3/3/3 Toe Touch Complex', cue: '3 toes-up, 3 heels-up, 3 flat with roller/towel pinched.', anim: 'hinge' },
       { id: 'ham_hell', name: 'Hamstring Hell', cue: 'Poor man’s leg curls + donkey kicks per leg.', anim: 'bridge' },
       { id: 'cross_clean', name: 'Sandbag Cross Clean', cue: 'Clean across body to opposite shoulder (5 each direction = 10 total).', anim: 'press' },
-      { id: 'low_back_lunge', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'squat' },
-      { id: 'foam_roll', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'bridge' }
+      { id: 'low_back_lunge', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'lunge' },
+      { id: 'foam_roll', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' }
     ];
 
     const STORAGE_KEY = 'dryland_ski_prep_v2';
@@ -449,48 +680,49 @@
           ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat'],
           ['Blasters', eccBlock, 'squat'],
           ['Grind', grind, 'plankRow'],
-          ['Finish', 'Foam Roll Complex (~30s/area)', 'bridge']
+          ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll']
         ]},
         { key: `S${s+2}`, label: `Day 3 · Session ${s+2}`, focus: 'Recovery run / bike', items: [
-          ['Easy Cardio', runDist, 'squat'],
-          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'bridge']
+          ['Easy Cardio', runDist, 'lunge'],
+          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll']
         ]},
         { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, focus: week === 7 ? 'TOTAL REST' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: week === 7
-          ? [['Total Rest', 'No training.', 'bridge']]
+          ? [['Total Rest', 'No training.', 'foamRoll']]
           : [
               ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump'],
               ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump'],
-              ['Strength', liftB, 'press'],
+              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press'],
               ['Hamstrings', hamA, 'bridge']
             ]
         },
         { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, focus: week === 7 ? 'TOTAL REST' : 'Eccentric leg strength, upper body, chassis integrity', items: week === 7
-          ? [['Total Rest', 'No training.', 'bridge']]
+          ? [['Total Rest', 'No training.', 'foamRoll']]
           : [
               ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat'],
               ['Blasters', eccBlock, 'squat'],
               ['Grind', grind, 'plankRow'],
-              ['Finish', 'Foam Roll Complex (~30s/area)', 'bridge']
+              ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll']
             ]
         }
       ];
     }
 
+    const phaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
     function updateCoachBox(anim) {
       const g = ANIM_GUIDES[anim] || ANIM_GUIDES.squat;
-      const ol = document.getElementById('coach-steps');
-      ol.innerHTML = g.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('coach-steps').innerHTML = g.steps.map(s => `<li>${s}</li>`).join('');
       document.getElementById('coach-mistake').textContent = g.mistake;
+      phaseBtns.forEach((b, i) => { b.textContent = g.phases[i] || `${i + 1}. Phase`; });
     }
 
-    // --- 3D VIEWER WITH HIERARCHICAL JOINTED ATHLETE & CONTEXTUAL PROPS ---
+    // --- 3D ENGINE (WITH IMPORTMAP) + FULL ARTICULATED 2D FALLBACK ---
     const wrap = document.getElementById('viewer-wrap');
     const badge = document.getElementById('viewer-badge');
     const fallbackEl = document.getElementById('viewer-fallback');
     const fallbackCanvas = document.getElementById('fallback-canvas');
+    const engineTag = document.getElementById('coach-engine-tag');
     let currentAnim = 'squat', animPaused = Boolean(state.animPaused), showGuides = Boolean(state.showGuides);
-    let playbackSpeed = 1, frozenPhase = null, resetCameraFn = () => {}, clockT = 0;
-    const phaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
+    let playbackSpeed = 1, frozenPhase = null, resetCameraFn = () => {}, frameForAnimFn = () => {}, clockT = 0;
 
     function syncPhaseUI(phaseIdx) {
       phaseBtns.forEach((b, i) => b.classList.toggle('active', i === phaseIdx));
@@ -499,90 +731,247 @@
       btn.onclick = () => {
         const idx = Number(btn.dataset.phase);
         if (frozenPhase === idx) { frozenPhase = null; }
-        else { frozenPhase = idx; clockT = (idx * Math.PI) / 4.4; }
+        else { frozenPhase = idx; clockT = (idx * 0.25 + 0.125); }
         syncPhaseUI(idx);
         updateViewerBadge();
       };
     });
 
     function updateViewerBadge() {
-      const tag = frozenPhase !== null ? `Phase ${frozenPhase + 1}` : (animPaused ? 'paused' : `${playbackSpeed}×`);
-      badge.textContent = `${currentAnim} · ${tag}`;
+      const g = ANIM_GUIDES[currentAnim] || ANIM_GUIDES.squat;
+      const tag = frozenPhase !== null ? `Frozen · ${g.phases[frozenPhase]}` : (animPaused ? 'Paused' : `${playbackSpeed}×`);
+      badge.textContent = `${g.label} · ${tag}`;
     }
 
+    function selectExerciseVisual(name, cue, anim, shouldScroll = false) {
+      currentAnim = anim;
+      frozenPhase = null;
+      clockT = 0;
+      updateCoachBox(anim);
+      updateViewerBadge();
+      frameForAnimFn(anim);
+      document.getElementById('active-ex-name').textContent = name;
+      document.getElementById('active-ex-cue').textContent = cue;
+      if (shouldScroll) {
+        document.getElementById('coach-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Complete 2D Articulated Fallback for ALL 11 Animations (Offline-Proof)
     function startFallback2D() {
-      fallbackEl.textContent = '3D WebGL unavailable — showing 2D motion coach fallback.';
+      engineTag.textContent = '2D Offline Coach';
+      fallbackEl.textContent = 'Offline 2D Coach active · All moves animate smoothly without WebGL';
       fallbackCanvas.style.display = 'block';
       const ctx = fallbackCanvas.getContext('2d');
       function resize() {
-        fallbackCanvas.width = wrap.clientWidth;
-        fallbackCanvas.height = wrap.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fallbackCanvas.width = Math.max(1, Math.floor(wrap.clientWidth * dpr));
+        fallbackCanvas.height = Math.max(1, Math.floor(wrap.clientHeight * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       resize();
       new ResizeObserver(resize).observe(wrap);
+
+      function seg(x1, y1, x2, y2, color, width) {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+
       (function draw2D() {
         requestAnimationFrame(draw2D);
-        if (!animPaused && frozenPhase === null) clockT += 0.04 * playbackSpeed;
-        const pIdx = Math.floor(((clockT * 2.2) % (Math.PI * 2)) / (Math.PI / 2)) % 4;
+        if (!animPaused && frozenPhase === null) clockT = (clockT + 0.0055 * playbackSpeed) % 1;
+        const p = clockT;
+        const pIdx = Math.floor(p * 4) % 4;
         if (frozenPhase === null) syncPhaseUI(pIdx);
-        const w = fallbackCanvas.width, h = fallbackCanvas.height, s = Math.sin(clockT * 2.2);
+
+        const w = wrap.clientWidth, h = wrap.clientHeight;
         ctx.clearRect(0, 0, w, h);
-        ctx.strokeStyle = '#273549'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(28, h - 44); ctx.lineTo(w - 28, h - 44); ctx.stroke();
-        const cx = w / 2, base = h - 44, hipDrop = currentAnim === 'squat' ? Math.max(0, s) * 28 : 0;
-        const jumpY = currentAnim === 'boxJump' ? Math.max(0, s) * 48 : 0;
-        const hipY = base - 72 + hipDrop - jumpY, shY = hipY - 52;
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(cx - 12, base - jumpY); ctx.lineTo(cx - 16, hipY + 18); ctx.lineTo(cx, hipY);
-        ctx.moveTo(cx + 12, base - jumpY); ctx.lineTo(cx + 16, hipY + 18); ctx.lineTo(cx, hipY);
-        ctx.moveTo(cx, hipY); ctx.lineTo(cx, shY); ctx.stroke();
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(cx, shY - 18, 13, 0, Math.PI * 2); ctx.fill();
+        const floorY = h - 54, cx = w * 0.5;
+
+        // Floor
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(24, floorY); ctx.lineTo(w - 24, floorY); ctx.stroke();
+
         if (showGuides) {
-          ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(cx, 32); ctx.lineTo(cx, base); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(245,158,11,0.35)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx, 36); ctx.lineTo(cx, floorY); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        const wave = Math.sin(p * Math.PI * 2);
+        const k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
+        const PRI = '#38bdf8', SEC = '#f59e0b', BODY = '#cbd5e1', DARK = '#475569';
+
+        if (currentAnim === 'boxJump') {
+          ctx.fillStyle = '#334155'; ctx.fillRect(cx + 22, floorY - 46, 66, 46);
+          const hop = p > 0.2 && p < 0.75 ? Math.sin(((p - 0.2) / 0.55) * Math.PI) : 0;
+          const x = cx - 42 + (p > 0.2 && p < 0.8 ? Math.min(1, (p - 0.2) / 0.3) * 92 : 0);
+          const y = floorY - hop * 72 - (p >= 0.48 && p <= 0.72 ? 46 : 0);
+          const hipY = y - 64 + (1 - hop) * 10, shY = hipY - 50;
+          seg(x - 6, y, x + 8, hipY + 24, PRI, 8); seg(x + 8, hipY + 24, x, hipY, PRI, 9);
+          seg(x, hipY, x + 6, shY, BODY, 10);
+          seg(x + 6, shY, x + 24 * hop - 14 * (1 - hop), shY + 24 - 38 * hop, SEC, 7);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(x + 8, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'plankRow') {
+          const push = p < 0.4 ? Math.sin((p / 0.4) * Math.PI) : 0;
+          const row = p >= 0.4 ? Math.sin(((p - 0.4) / 0.6) * Math.PI * 2) : 0;
+          const footX = cx - 86, shX = cx + 48, shY = floorY - 46 + push * 22, hipX = cx - 18, hipY = floorY - 34 + push * 10;
+          seg(footX, floorY - 4, hipX, hipY, BODY, 8);
+          seg(hipX, hipY, shX, shY, SEC, 10);
+          seg(shX, shY, shX + 6, floorY - 6, DARK, 7);
+          const elY = shY + 18 - Math.max(0, row) * 36;
+          seg(shX, shY, shX - 10, elY, PRI, 8);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(shX - 16, elY + 16, 16, 8);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 20, shY - 8, 11, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'manMaker') {
+          if (p < 0.5) {
+            const sub = p * 2;
+            const push = sub < 0.45 ? Math.sin((sub / 0.45) * Math.PI) : 0;
+            const row = sub >= 0.45 ? Math.sin(((sub - 0.45) / 0.55) * Math.PI * 2) : 0;
+            const shX = cx + 48, shY = floorY - 46 + push * 22;
+            seg(cx - 82, floorY - 4, cx - 16, floorY - 34 + push * 10, BODY, 8);
+            seg(cx - 16, floorY - 34 + push * 10, shX, shY, SEC, 10);
+            seg(shX, shY, shX - 10, shY + 18 - Math.max(0, row) * 34, PRI, 8);
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 18, shY - 8, 11, 0, Math.PI * 2); ctx.fill();
+          } else {
+            const sub = (p - 0.5) * 2;
+            const press = Math.sin(sub * Math.PI);
+            const hipY = floorY - 78, shY = hipY - 54;
+            seg(cx - 12, floorY, cx, hipY, BODY, 8); seg(cx + 12, floorY, cx, hipY, BODY, 8);
+            seg(cx, hipY, cx, shY, SEC, 11);
+            const handY = shY + 6 - press * 56;
+            seg(cx - 14, shY, cx - 18, handY, PRI, 8); seg(cx + 14, shY, cx + 18, handY, PRI, 8);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 26, handY - 6, 16, 10); ctx.fillRect(cx + 10, handY - 6, 16, 10);
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 17, 12, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (currentAnim === 'press') {
+          const hipY = floorY - 78, shY = hipY - 54, handY = shY + 6 - k * 58;
+          seg(cx - 14, floorY, cx, hipY, BODY, 8); seg(cx + 14, floorY, cx, hipY, BODY, 8);
+          seg(cx, hipY, cx, shY, SEC, 11);
+          seg(cx - 14, shY, cx - 18, handY, PRI, 8); seg(cx + 14, shY, cx + 18, handY, PRI, 8);
+          ctx.fillStyle = '#475569'; ctx.fillRect(cx - 28, handY - 10, 56, 16);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 17, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'bridge') {
+          ctx.fillStyle = '#334155'; ctx.fillRect(cx + 42, floorY - 38, 52, 38);
+          const hipY = floorY - 16 - k * 34;
+          seg(cx - 56, floorY - 10, cx - 4, hipY, SEC, 10);
+          seg(cx - 4, hipY, cx + 48, floorY - 40, PRI, 9);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 72, floorY - 14, 11, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'hinge') {
+          const hipX = cx - k * 18, hipY = floorY - 76;
+          const ang = k * 1.1;
+          const shX = hipX + Math.sin(ang) * 54, shY = hipY - Math.cos(ang) * 54;
+          seg(cx, floorY, hipX, hipY, SEC, 9);
+          seg(hipX, hipY, shX, shY, PRI, 11);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + Math.sin(ang) * 16, shY - Math.cos(ang) * 16, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'twist') {
+          const hipY = floorY - 46, shY = hipY - 54;
+          seg(cx - 28, floorY, cx - 28, floorY - 26, BODY, 8); seg(cx - 28, floorY - 26, cx, hipY, BODY, 8);
+          seg(cx + 22, floorY, cx + 22, hipY, BODY, 8);
+          seg(cx, hipY, cx, shY, PRI, 11);
+          seg(cx, shY + 6, cx + wave * 42, shY - 10 - wave * 24, SEC, 8);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 17, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'pullup') {
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(cx - 60, 48); ctx.lineTo(cx + 60, 48); ctx.stroke();
+          const shY = 122 - k * 46, hipY = shY + 52;
+          seg(cx - 18, 48, cx - 16, shY, PRI, 8); seg(cx + 18, 48, cx + 16, shY, PRI, 8);
+          seg(cx, shY, cx, hipY, SEC, 11);
+          seg(cx - 8, hipY, cx - 10, hipY + 60, BODY, 8); seg(cx + 8, hipY, cx + 10, hipY + 60, BODY, 8);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'lunge') {
+          const drop = k * 30, hipY = floorY - 76 + drop, shY = hipY - 52;
+          seg(cx - 32, floorY, cx - 32, hipY + 26, PRI, 8); seg(cx - 32, hipY + 26, cx, hipY, PRI, 9);
+          seg(cx + 34, floorY, cx + 18, floorY - 18 + drop * 0.4, PRI, 8); seg(cx + 18, floorY - 18 + drop * 0.4, cx, hipY, PRI, 9);
+          seg(cx, hipY, cx, shY, SEC, 10);
+          seg(cx - 8, shY, cx - 10, shY - 46, BODY, 7); seg(cx + 8, shY, cx + 10, shY - 46, BODY, 7);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (currentAnim === 'foamRoll') {
+          const shift = wave * 28;
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx, floorY - 12, 12, 0, Math.PI * 2); ctx.fill();
+          seg(cx - 54 + shift, floorY - 26, cx + 16 + shift, floorY - 24, PRI, 10);
+          seg(cx + 16 + shift, floorY - 24, cx + 56 + shift, floorY - 4, BODY, 8);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx - 68 + shift, floorY - 32, 11, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Squat
+          const hipY = floorY - 78 + k * 34, kneeX = cx + k * 18, shY = hipY - 52, shX = cx + k * 12;
+          seg(cx, floorY, kneeX, hipY + 22, PRI, 8); seg(kneeX, hipY + 22, cx - k * 10, hipY, PRI, 9);
+          seg(cx - k * 10, hipY, shX, shY, SEC, 11);
+          seg(shX, shY, shX + k * 34, shY + 12 - k * 12, BODY, 7);
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(shX + 4, shY - 16, 12, 0, Math.PI * 2); ctx.fill();
         }
       })();
     }
 
+    // Attempt True WebGL 3D Engine (now with proper importmap!)
     try {
-      const THREE = await import('https://unpkg.com/three@0.169.0/build/three.module.js');
-      const { OrbitControls } = await import('https://unpkg.com/three@0.169.0/examples/jsm/controls/OrbitControls.js');
-      fallbackEl.remove();
+      const THREE = await import('three');
+      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+      fallbackEl.classList.add('hidden');
+      engineTag.textContent = 'Interactive 3D';
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x090d14);
-      const camera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight, 0.1, 60);
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      scene.background = new THREE.Color(0x080c14);
+      const camera = new THREE.PerspectiveCamera(38, wrap.clientWidth / wrap.clientHeight, 0.1, 60);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(wrap.clientWidth, wrap.clientHeight);
       renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       wrap.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      resetCameraFn = () => {
-        camera.position.set(2.65, 1.75, 3.2);
-        controls.target.set(0, 0.95, 0);
+      controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI * 0.49;
+
+      frameForAnimFn = (anim) => {
+        if (anim === 'boxJump' || anim === 'squat' || anim === 'hinge' || anim === 'lunge') {
+          camera.position.set(2.5, 1.55, 2.35); controls.target.set(0, 0.9, -0.15);
+        } else if (anim === 'plankRow' || anim === 'manMaker') {
+          camera.position.set(2.4, 1.45, 2.45); controls.target.set(0, 0.72, -0.1);
+        } else if (anim === 'bridge' || anim === 'foamRoll') {
+          camera.position.set(2.35, 1.15, 2.1); controls.target.set(0, 0.35, 0.05);
+        } else if (anim === 'pullup') {
+          camera.position.set(2.1, 1.75, 3.1); controls.target.set(0, 1.35, 0);
+        } else {
+          camera.position.set(1.9, 1.55, 2.9); controls.target.set(0, 0.98, 0);
+        }
         controls.update();
       };
+      resetCameraFn = () => frameForAnimFn(currentAnim);
       resetCameraFn();
 
-      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.1));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-      keyLight.position.set(3.5, 5.5, 4); keyLight.castShadow = true; scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
-      rimLight.position.set(-3, 3, -3.5); scene.add(rimLight);
+      // Studio Lighting
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.15));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      keyLight.position.set(3.5, 6, 4); keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+      rimLight.position.set(-3.5, 3.5, -3); scene.add(rimLight);
 
-      const matFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 4.4), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92 }));
+      // Gym Floor
+      const matFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(5.8, 0.04, 4.6),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+      );
       matFloor.position.y = -0.02; matFloor.receiveShadow = true; scene.add(matFloor);
-      scene.add(new THREE.GridHelper(5.6, 14, 0x334155, 0x1e293b));
+      scene.add(new THREE.GridHelper(5.8, 16, 0x334155, 0x1e293b));
 
-      // Contextual Gym Props
-      const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.36, 0.68), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
-      boxMesh.position.set(0, 0.18, -0.78); boxMesh.castShadow = true; boxMesh.receiveShadow = true; scene.add(boxMesh);
+      // Contextual Props
+      const boxMesh = new THREE.Group();
+      const boxBody = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.36, 0.68), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
+      boxBody.position.y = 0.18; boxBody.castShadow = true; boxBody.receiveShadow = true;
+      const boxTop = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.03, 0.70), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 }));
+      boxTop.position.y = 0.365; boxMesh.add(boxBody, boxTop);
+      boxMesh.position.set(0, 0, -0.78); scene.add(boxMesh);
 
-      const benchMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
-      benchMesh.position.set(0, 0.21, 0.62); benchMesh.castShadow = true; scene.add(benchMesh);
+      const benchMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.40, 0.38), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+      benchMesh.position.set(0, 0.20, 0.65); benchMesh.castShadow = true; scene.add(benchMesh);
+
+      const rollerMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.56, 18), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 }));
+      rollerMesh.rotation.z = Math.PI / 2; rollerMesh.position.set(0, 0.085, 0); rollerMesh.castShadow = true; scene.add(rollerMesh);
 
       const rigFrame = new THREE.Group();
       const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.35 });
@@ -590,70 +979,82 @@
       postL.position.set(-0.56, 1.19, 0); postL.castShadow = true;
       const postR = postL.clone(); postR.position.x = 0.56;
       const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.24, 12), steelMat);
-      crossBar.rotation.z = Math.PI / 2; crossBar.position.set(0, 2.18, 0);
-      rigFrame.add(postL, postR, crossBar);
-      scene.add(rigFrame);
+      crossBar.rotation.z = Math.PI / 2; crossBar.position.set(0, 2.22, 0);
+      rigFrame.add(postL, postR, crossBar); scene.add(rigFrame);
 
-      // Materials
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 });
+      // Athlete Materials
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.45 });
       const shortsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.52 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 });
       const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
-      const glowPrimary = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65 });
-      const glowSec = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.52 });
+      const visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.25 });
+      const glowPrimary = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 });
+      const glowSec = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.58 });
       const dbMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.55, roughness: 0.35 });
       const bagMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
 
       // Hierarchical Articulated Athlete
       const rig = new THREE.Group();
       const pelvis = new THREE.Group(); pelvis.position.y = 0.96; rig.add(pelvis);
-      const pelvisMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.155, 0.14, 6, 12), shortsMat);
+      const pelvisMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.14, 6, 12), shortsMat);
       pelvisMesh.rotation.z = Math.PI / 2; pelvisMesh.castShadow = true; pelvis.add(pelvisMesh);
 
       const spine = new THREE.Group(); spine.position.y = 0.08; pelvis.add(spine);
-      const torsoMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.44, 8, 16), shirtMat);
+      const torsoMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.42, 8, 16), shirtMat);
       torsoMesh.position.y = 0.28; torsoMesh.castShadow = true; spine.add(torsoMesh);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), skinMat);
-      head.position.y = 0.72; head.castShadow = true; spine.add(head);
+      const headGroup = new THREE.Group(); headGroup.position.y = 0.70; spine.add(headGroup);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), skinMat);
+      head.castShadow = true; headGroup.add(head);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.06), visorMat);
+      visor.position.set(0, 0.02, -0.115); headGroup.add(visor); // Faces -Z (toward box)
 
       function makeLeg(side) {
-        const hip = new THREE.Group(); hip.position.set(side * 0.13, -0.02, 0);
-        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.36, 6, 12), shortsMat);
+        const hip = new THREE.Group(); hip.position.set(side * 0.125, -0.02, 0);
+        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.076, 0.35, 6, 12), shortsMat);
         thigh.position.y = -0.22; thigh.castShadow = true; hip.add(thigh);
         const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
-        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.36, 6, 12), skinMat);
+        const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 12), jointMat);
+        knee.add(kneeCap);
+        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.35, 6, 12), skinMat);
         shin.position.y = -0.21; shin.castShadow = true; knee.add(shin);
         const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.22), shoeMat);
-        shoe.position.set(0, -0.45, 0.05); shoe.castShadow = true; knee.add(shoe);
+        shoe.position.set(0, -0.45, -0.04); shoe.castShadow = true; knee.add(shoe);
         pelvis.add(hip);
         return { hip, knee, thigh, shin };
       }
       function makeArm(side) {
         const sh = new THREE.Group(); sh.position.set(side * 0.25, 0.50, 0);
-        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.25, 6, 12), skinMat);
+        const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.064, 12, 12), shirtMat);
+        sh.add(shCap);
+        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.054, 0.24, 6, 12), skinMat);
         upper.position.y = -0.15; upper.castShadow = true; sh.add(upper);
         const elbow = new THREE.Group(); elbow.position.y = -0.30; sh.add(elbow);
-        const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.24, 6, 12), skinMat);
+        const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.23, 6, 12), skinMat);
         fore.position.y = -0.14; fore.castShadow = true; elbow.add(fore);
-        const db = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.22), dbMat);
-        db.position.set(0, -0.30, 0); elbow.add(db);
+        const db = new THREE.Group(); db.position.set(0, -0.29, 0);
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 10), steelMat);
+        handle.rotation.x = Math.PI / 2;
+        const head1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.06, 6), dbMat);
+        head1.rotation.x = Math.PI / 2; head1.position.z = 0.08;
+        const head2 = head1.clone(); head2.position.z = -0.08;
+        db.add(handle, head1, head2); elbow.add(db);
         spine.add(sh);
         return { sh, elbow, upper, fore, db };
       }
       const legL = makeLeg(-1), legR = makeLeg(1);
       const armL = makeArm(-1), armR = makeArm(1);
 
-      const sandbag = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.38, 6, 12), bagMat);
-      sandbag.rotation.z = Math.PI / 2; sandbag.position.set(0, 0.54, 0.16); spine.add(sandbag);
+      const sandbag = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.40, 8, 14), bagMat);
+      sandbag.rotation.z = Math.PI / 2; sandbag.position.set(0, 0.52, -0.18); spine.add(sandbag);
       scene.add(rig);
 
       const plumbLine = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.01, 0), new THREE.Vector3(0, 2.05, 0)]),
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.01, 0), new THREE.Vector3(0, 2.1, 0)]),
         new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 0.08, gapSize: 0.06 })
       );
-      plumbLine.computeLineDistances();
-      scene.add(plumbLine);
+      plumbLine.computeLineDistances(); scene.add(plumbLine);
 
       new ResizeObserver(() => {
         if (!wrap.clientWidth || !wrap.clientHeight) return;
@@ -679,79 +1080,130 @@
         boxMesh.visible = currentAnim === 'boxJump';
         benchMesh.visible = currentAnim === 'bridge';
         rigFrame.visible = currentAnim === 'pullup';
+        rollerMesh.visible = currentAnim === 'foamRoll';
 
-        if (!animPaused && frozenPhase === null) clockT += 0.04 * playbackSpeed;
-        const pIdx = Math.floor(((clockT * 2.2) % (Math.PI * 2)) / (Math.PI / 2)) % 4;
+        if (!animPaused && frozenPhase === null) clockT = (clockT + 0.0055 * playbackSpeed) % 1;
+        const p = clockT;
+        const pIdx = Math.floor(p * 4) % 4;
         if (frozenPhase === null) syncPhaseUI(pIdx);
 
-        const s = Math.sin(clockT * 2.2);
-        const k = (s + 1) * 0.5;
+        const s = Math.sin(p * Math.PI * 2);
+        const k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
         resetPose();
 
         if (currentAnim === 'boxJump') {
-          const hop = Math.max(0, s);
-          pelvis.position.set(0, 0.96 + hop * 0.36 - (1 - hop) * 0.08, -hop * 0.58);
-          spine.rotation.x = 0.22 + (1 - hop) * 0.14;
-          legL.hip.rotation.x = legR.hip.rotation.x = -0.35 - hop * 0.62;
-          legL.knee.rotation.x = legR.knee.rotation.x = 0.45 + hop * 0.72;
-          armL.sh.rotation.x = armR.sh.rotation.x = 0.45 - hop * 1.45;
+          const hop = p > 0.2 && p < 0.72 ? Math.sin(((p - 0.2) / 0.52) * Math.PI) : 0;
+          const forward = p > 0.2 && p < 0.8 ? Math.min(1, (p - 0.2) / 0.28) : (p >= 0.8 ? Math.max(0, 1 - (p - 0.8) / 0.18) : 0);
+          const onBox = p >= 0.44 && p <= 0.76 ? 0.36 : 0;
+          pelvis.position.set(0, 0.96 + hop * 0.42 + onBox - (1 - hop) * 0.08, -forward * 0.76);
+          spine.rotation.x = -0.22 - (1 - hop) * 0.14;
+          legL.hip.rotation.x = legR.hip.rotation.x = 0.38 + hop * 0.65;
+          legL.knee.rotation.x = legR.knee.rotation.x = -0.48 - hop * 0.75;
+          armL.sh.rotation.x = armR.sh.rotation.x = -0.45 + hop * 1.45;
           legL.thigh.material = legR.thigh.material = glowPrimary;
         } else if (currentAnim === 'squat') {
           pelvis.position.y = 0.96 - k * 0.38;
-          spine.rotation.x = k * 0.34;
-          legL.hip.rotation.x = legR.hip.rotation.x = -k * 1.15;
-          legL.knee.rotation.x = legR.knee.rotation.x = k * 1.55;
-          armL.sh.rotation.x = armR.sh.rotation.x = -k * 1.25;
+          spine.rotation.x = -k * 0.34;
+          legL.hip.rotation.x = legR.hip.rotation.x = k * 1.15;
+          legL.knee.rotation.x = legR.knee.rotation.x = -k * 1.55;
+          armL.sh.rotation.x = armR.sh.rotation.x = k * 1.25;
+          legL.thigh.material = legR.thigh.material = glowPrimary;
+          torsoMesh.material = glowSec;
+        } else if (currentAnim === 'lunge') {
+          pelvis.position.y = 0.96 - k * 0.32;
+          legL.hip.rotation.x = k * 1.05; legL.knee.rotation.x = -k * 1.25;
+          legR.hip.rotation.x = -k * 0.75; legR.knee.rotation.x = -k * 1.15;
+          armL.sh.rotation.x = armR.sh.rotation.x = Math.PI * 0.96;
           legL.thigh.material = legR.thigh.material = glowPrimary;
           torsoMesh.material = glowSec;
         } else if (currentAnim === 'press') {
           sandbag.visible = true;
-          sandbag.position.set(0, 0.56 + k * 0.44, 0.18 - k * 0.14);
-          armL.sh.rotation.x = armR.sh.rotation.x = -Math.PI * (0.45 + k * 0.52);
-          armL.elbow.rotation.x = armR.elbow.rotation.x = -Math.PI * (0.55 - k * 0.48);
+          sandbag.position.set(0, 0.56 + k * 0.46, -0.18 + k * 0.12);
+          armL.sh.rotation.x = armR.sh.rotation.x = Math.PI * (0.45 + k * 0.52);
+          armL.elbow.rotation.x = armR.elbow.rotation.x = Math.PI * (0.55 - k * 0.48);
           armL.upper.material = armR.upper.material = glowPrimary;
           torsoMesh.material = glowSec;
-        } else if (currentAnim === 'plankRow') {
-          rig.rotation.x = Math.PI / 2.25; rig.position.set(0, 0.48, -0.32);
+        } else if (currentAnim === 'manMaker') {
           armL.db.visible = armR.db.visible = true;
-          const rowL = Math.max(0, s), rowR = Math.max(0, -s);
-          armL.sh.rotation.x = -Math.PI / 2 + rowL * 0.95; armL.elbow.rotation.x = -rowL * 1.15;
-          armR.sh.rotation.x = -Math.PI / 2 + rowR * 0.95; armR.elbow.rotation.x = -rowR * 1.15;
+          if (p < 0.55) {
+            // Plank push-up + alternating rows
+            const sub = p / 0.55;
+            const push = sub < 0.38 ? Math.sin((sub / 0.38) * Math.PI) : 0;
+            const rowL = sub >= 0.38 && sub < 0.69 ? Math.sin(((sub - 0.38) / 0.31) * Math.PI) : 0;
+            const rowR = sub >= 0.69 ? Math.sin(((sub - 0.69) / 0.31) * Math.PI) : 0;
+            rig.rotation.x = -Math.PI / 2.25;
+            rig.position.set(0, 0.50 - push * 0.16, 0.35);
+            armL.sh.rotation.x = Math.PI / 2 - rowL * 1.05 + push * 0.4;
+            armL.elbow.rotation.x = rowL * 1.35 + push * 0.95;
+            armR.sh.rotation.x = Math.PI / 2 - rowR * 1.05 + push * 0.4;
+            armR.elbow.rotation.x = rowR * 1.35 + push * 0.95;
+            armL.upper.material = armR.upper.material = glowPrimary;
+            torsoMesh.material = glowSec;
+          } else {
+            // Stand, clean & overhead push press
+            const sub = (p - 0.55) / 0.45;
+            const press = Math.sin(sub * Math.PI);
+            pelvis.position.y = 0.96 - (1 - press) * 0.14;
+            legL.hip.rotation.x = legR.hip.rotation.x = (1 - press) * 0.42;
+            legL.knee.rotation.x = legR.knee.rotation.x = -(1 - press) * 0.55;
+            armL.sh.rotation.x = armR.sh.rotation.x = Math.PI * (0.45 + press * 0.52);
+            armL.elbow.rotation.x = armR.elbow.rotation.x = Math.PI * (0.52 - press * 0.46);
+            armL.upper.material = armR.upper.material = glowPrimary;
+            legL.thigh.material = legR.thigh.material = glowSec;
+          }
+        } else if (currentAnim === 'plankRow') {
+          rig.rotation.x = -Math.PI / 2.25;
+          const push = p < 0.35 ? Math.sin((p / 0.35) * Math.PI) : 0;
+          const rowL = p >= 0.35 && p < 0.68 ? Math.sin(((p - 0.35) / 0.33) * Math.PI) : 0;
+          const rowR = p >= 0.68 ? Math.sin(((p - 0.68) / 0.32) * Math.PI) : 0;
+          rig.position.set(0, 0.50 - push * 0.16, 0.35);
+          armL.db.visible = armR.db.visible = true;
+          armL.sh.rotation.x = Math.PI / 2 - rowL * 1.05 + push * 0.4;
+          armL.elbow.rotation.x = rowL * 1.35 + push * 0.95;
+          armR.sh.rotation.x = Math.PI / 2 - rowR * 1.05 + push * 0.4;
+          armR.elbow.rotation.x = rowR * 1.35 + push * 0.95;
           armL.upper.material = armR.upper.material = glowPrimary;
           torsoMesh.material = glowSec;
         } else if (currentAnim === 'bridge') {
-          rig.rotation.x = -Math.PI / 2; rig.position.set(0, 0.24, -0.15);
-          pelvis.position.z = -0.12 - k * 0.24;
-          legL.hip.rotation.x = legR.hip.rotation.x = -0.85 + k * 0.42;
-          legL.knee.rotation.x = legR.knee.rotation.x = 1.25 - k * 0.22;
+          rig.rotation.x = Math.PI / 2; rig.position.set(0, 0.22, -0.2);
+          pelvis.position.z = -0.10 - k * 0.24;
+          legL.hip.rotation.x = legR.hip.rotation.x = 0.85 - k * 0.42;
+          legL.knee.rotation.x = legR.knee.rotation.x = -1.25 + k * 0.22;
           legL.thigh.material = legR.thigh.material = glowPrimary;
           legL.shin.material = legR.shin.material = glowPrimary;
         } else if (currentAnim === 'hinge') {
           sandbag.visible = true;
-          pelvis.position.z = -k * 0.18;
-          spine.rotation.x = k * 0.98;
-          legL.hip.rotation.x = legR.hip.rotation.x = -k * 0.18;
-          legL.knee.rotation.x = legR.knee.rotation.x = k * 0.24;
+          pelvis.position.z = k * 0.18;
+          spine.rotation.x = -k * 0.98;
+          legL.hip.rotation.x = legR.hip.rotation.x = k * 0.18;
+          legL.knee.rotation.x = legR.knee.rotation.x = -k * 0.24;
           legL.thigh.material = legR.thigh.material = glowSec;
           torsoMesh.material = glowPrimary;
         } else if (currentAnim === 'twist') {
           pelvis.position.y = 0.62;
-          legL.knee.rotation.x = 1.45; legR.hip.rotation.x = -1.2; legR.knee.rotation.x = 1.35;
+          legL.knee.rotation.x = -1.45; legR.hip.rotation.x = 1.2; legR.knee.rotation.x = -1.35;
           armL.db.visible = true;
           spine.rotation.y = s * 0.72;
-          armL.sh.rotation.set(-0.9, -s * 0.25, 0); armR.sh.rotation.set(-0.9, s * 0.25, 0);
+          armL.sh.rotation.set(0.95, s * 0.3, 0); armR.sh.rotation.set(0.95, -s * 0.3, 0);
           torsoMesh.material = glowPrimary;
         } else if (currentAnim === 'pullup') {
-          pelvis.position.y = 0.98 + k * 0.42;
-          armL.sh.rotation.x = armR.sh.rotation.x = -Math.PI;
-          armL.elbow.rotation.x = armR.elbow.rotation.x = -k * 1.1;
+          pelvis.position.y = 0.98 + k * 0.44;
+          armL.sh.rotation.x = armR.sh.rotation.x = Math.PI;
+          armL.elbow.rotation.x = armR.elbow.rotation.x = k * 1.15;
           armL.upper.material = armR.upper.material = glowPrimary;
           torsoMesh.material = glowSec;
+        } else if (currentAnim === 'foamRoll') {
+          rig.rotation.x = Math.PI / 2;
+          rig.position.set(0, 0.30, s * 0.22);
+          legL.hip.rotation.x = legR.hip.rotation.x = 0.45;
+          legL.knee.rotation.x = legR.knee.rotation.x = -0.95;
+          torsoMesh.material = glowPrimary;
         }
 
         renderer.render(scene, camera);
       })();
-    } catch {
+    } catch (err) {
+      console.warn('3D fallback engaged:', err);
       startFallback2D();
     }
 
@@ -813,20 +1265,14 @@
         const div = document.createElement('div');
         div.className = 'ex-item' + (i === 0 ? ' active' : '');
         const formatted = fmtLoad(desc);
-        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><button class="pill">3D</button>`;
-        div.querySelector('button').onclick = () => {
+        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><button class="btn-3d" type="button">3D</button>`;
+        div.onclick = () => {
           list.querySelectorAll('.ex-item').forEach(el => el.classList.remove('active'));
           div.classList.add('active');
-          currentAnim = anim; frozenPhase = null; updateCoachBox(anim); updateViewerBadge();
-          document.getElementById('active-ex-name').textContent = block;
-          document.getElementById('active-ex-cue').textContent = formatted;
+          selectExerciseVisual(block, formatted, anim, false);
         };
         list.appendChild(div);
-        if (i === 0) {
-          currentAnim = anim; frozenPhase = null; updateCoachBox(anim); updateViewerBadge();
-          document.getElementById('active-ex-name').textContent = block;
-          document.getElementById('active-ex-cue').textContent = formatted;
-        }
+        if (i === 0) selectExerciseVisual(block, formatted, anim, false);
       });
 
       const log = state.logs[sess.key] || {};
@@ -851,12 +1297,13 @@
         done: document.getElementById('log-done').checked
       };
       saveState(); renderSessionSelect(); updateStats();
-      document.getElementById('save-status').textContent = 'Saved';
+      document.getElementById('save-status').textContent = 'Saved ✓';
     };
 
     weekSelect.onchange = renderSessionSelect;
     sessionSelect.onchange = renderWorkout;
     document.getElementById('reset-cam-btn').onclick = () => resetCameraFn();
+
     const guidesBtn = document.getElementById('toggle-guides-btn');
     guidesBtn.textContent = showGuides ? 'Guides: ON' : 'Guides: OFF';
     guidesBtn.classList.toggle('active', showGuides);
@@ -865,17 +1312,22 @@
       guidesBtn.textContent = showGuides ? 'Guides: ON' : 'Guides: OFF';
       guidesBtn.classList.toggle('active', showGuides);
     };
+
     const speedBtn = document.getElementById('toggle-speed-btn');
     speedBtn.onclick = () => {
       playbackSpeed = playbackSpeed === 1 ? 0.5 : 1;
       speedBtn.textContent = playbackSpeed === 1 ? '1× Speed' : '0.5× Slow';
+      speedBtn.classList.toggle('active', playbackSpeed !== 1);
       updateViewerBadge();
     };
+
     const toggleAnimBtn = document.getElementById('toggle-anim-btn');
-    toggleAnimBtn.textContent = animPaused ? 'Resume 3D' : 'Pause 3D';
+    toggleAnimBtn.textContent = animPaused ? 'Resume' : 'Pause';
+    toggleAnimBtn.classList.toggle('active', animPaused);
     toggleAnimBtn.onclick = () => {
       animPaused = !animPaused; state.animPaused = animPaused; saveState();
-      toggleAnimBtn.textContent = animPaused ? 'Resume 3D' : 'Pause 3D';
+      toggleAnimBtn.textContent = animPaused ? 'Resume' : 'Pause';
+      toggleAnimBtn.classList.toggle('active', animPaused);
       updateViewerBadge();
     };
 
@@ -946,12 +1398,11 @@
     KEY_MOVES.forEach(m => {
       const div = document.createElement('div');
       div.className = 'ex-item';
-      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><button class="pill">3D</button>`;
-      div.querySelector('button').onclick = () => {
-        currentAnim = m.anim; frozenPhase = null; updateCoachBox(m.anim); updateViewerBadge();
-        document.getElementById('active-ex-name').textContent = m.name;
-        document.getElementById('active-ex-cue').textContent = m.cue;
+      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><button class="btn-3d" type="button">3D</button>`;
+      div.onclick = () => {
+        document.querySelectorAll('#exercise-list .ex-item').forEach(el => el.classList.remove('active'));
         switchTab('workout');
+        selectExerciseVisual(m.name, m.cue, m.anim, true);
       };
       kmList.appendChild(div);
     });
@@ -959,6 +1410,7 @@
     function updateStats() {
       const doneCount = Object.values(state.logs).filter(l => l?.done).length;
       document.getElementById('completion-stats').textContent = `Completed sessions: ${doneCount} / 35`;
+      document.getElementById('top-progress-text').textContent = `${doneCount} / 35`;
       document.getElementById('top-progress-fill').style.width = `${Math.round((doneCount / 35) * 100)}%`;
     }
     document.getElementById('export-json-btn').onclick = () => {
