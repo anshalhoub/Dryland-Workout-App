@@ -53,12 +53,24 @@
     /* Header */
     header {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(8, 12, 20, 0.88);
+      background: rgba(8, 12, 20, 0.90);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 16px 10px;
+      display: grid; gap: 8px;
+    }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .header-controls {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .board-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px;
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+      vertical-align: middle;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
@@ -555,16 +567,24 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <header>
-    <div class="brand">
-      <div class="brand-icon">SKI</div>
-      <div>
-        <h1>Dryland Ski Prep</h1>
-        <div class="sub">7-Week Plan · Coach &amp; Log</div>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" id="brand-icon">BRD</div>
+        <div>
+          <h1 id="app-title">Dryland Snowboard Prep</h1>
+          <div class="sub" id="app-sub">7-Week Plan · Snowboard Coach &amp; Log</div>
+        </div>
       </div>
     </div>
-    <div class="seg-toggle" role="group" aria-label="Load preset">
-      <button id="prof-men" class="active" data-profile="men">Men 60/25</button>
-      <button id="prof-women" data-profile="women">Women 40/15</button>
+    <div class="header-controls">
+      <div class="seg-toggle" role="group" aria-label="Sport mode">
+        <button id="sport-board" class="active" data-sport="snowboard" type="button">Snowboard</button>
+        <button id="sport-ski" data-sport="ski" type="button">Ski</button>
+      </div>
+      <div class="seg-toggle" role="group" aria-label="Load preset">
+        <button id="prof-men" class="active" data-profile="men" type="button">Men 60/25</button>
+        <button id="prof-women" data-profile="women" type="button">Women 40/15</button>
+      </div>
     </div>
   </header>
 
@@ -1055,6 +1075,61 @@
         ],
         mistake: 'Common mistake: Rolling too fast or holding your breath over tight areas.',
         scale: 'Recovery tip: Avoid rolling directly over the lower spine or bony knee joint.'
+      },
+      calfShin: {
+        label: 'Calf & Shin Endurance',
+        phases: ['1. Setup', '2. Full Flex', '3. Top Squeeze', '4. Slow Lower'],
+        steps: [
+          'For Wall Tibialis Raises: lean back against a wall, heels 12–18" out, and pull toes high toward shins.',
+          'For Bent-Knee Calf Raises: keep knees bent 20–30° (targets the soleus) and press high onto the balls of your feet.',
+          'Control the lowering phase for 2 seconds to build toe-edge and heel-edge carving endurance.'
+        ],
+        mistake: 'Common mistake: Straightening the knees on soleus raises or bouncing through reps too fast.',
+        scale: 'Scaling: Step feet closer to the wall for easier tibialis raises, or hold a wall for balance on bent-knee calf raises.'
+      },
+      latJump: {
+        label: 'Lateral / Rotational Jump',
+        phases: ['1. Load Hips', '2. Explode Side', '3. Soft Land', '4. Reset'],
+        steps: [
+          'Stand sideways to the 12–15" box (or athletic stance for 180° jumps) with knees soft and core braced.',
+          'Explode laterally onto the box (or rotate 180° in the air) using a crisp arm swing.',
+          'Land softly with both feet flat and knees tracking over toes—absorb like sticking a side-hit.'
+        ],
+        mistake: 'Common mistake: Landing stiff-legged or letting the trail knee collapse inward.',
+        scale: 'Knee care & scaling: Lower box height or step down after each jump; swap 180° jumps for 90° quarter-turns if knees feel tweaky.'
+      },
+      sideCore: {
+        label: 'Lateral Core & Adductors',
+        phases: ['1. Stack Body', '2. Brace Ribs', '3. Hold / Press', '4. Switch Sides'],
+        steps: [
+          'Keep ears, shoulders, hips, and ankles stacked in a straight line without sagging.',
+          'For Copenhagen Planks: rest top knee or ankle on a bench and lift bottom hip to fire inner thighs.',
+          'For Pallof Presses: press band/cable straight from sternum and resist any torso twist.'
+        ],
+        mistake: 'Common mistake: Letting hips pike backward or shrugging the supporting shoulder.',
+        scale: 'Scaling: Shorten the lever on Copenhagen planks by placing your knee (instead of ankle) on the bench.'
+      },
+      wristMob: {
+        label: 'Wrist Mobility & Conditioning',
+        phases: ['1. Tabletop', '2. Lean Forward', '3. Rotate Palms', '4. Palm Pulses'],
+        steps: [
+          'Start on hands and knees with fingers spread wide and elbows locked straight.',
+          'Rock gently forward and back over your wrists, then turn fingers outward and back toward knees.',
+          'Finish with 10–15 slow palm pulses (lifting heels of palms while keeping knuckles down) to prep for falls.'
+        ],
+        mistake: 'Common mistake: Bending the elbows or forcing range of motion into sharp pain.',
+        scale: 'Scaling: Shift more weight back toward your knees to reduce load on stiff wrists.'
+      },
+      cossack: {
+        label: 'Lateral & Rotational Hip Mobility',
+        phases: ['1. Wide Stance', '2. Shift Side', '3. Open Hip', '4. Switch'],
+        steps: [
+          'For Cossack Squats: take a wide stance, sit deep into one heel while the opposite toes point straight up.',
+          'For 90/90 Switches: sit with both knees bent at 90° and rotate smoothly side-to-side through your hips.',
+          'Keep chest proud and move slowly through tight end-ranges.'
+        ],
+        mistake: 'Common mistake: Letting the working heel lift off the floor or rounding the lower back.',
+        scale: 'Scaling: Hold a doorframe, bench, or counterweight in front of you during Cossack squats.'
       }
     };
 
@@ -1078,7 +1153,17 @@
       { id: 'ham_hell', ytId: 'jPEM24o2zBo', name: 'Hamstring Hell', cue: 'Poor man’s leg curls + donkey kicks per leg.', anim: 'bridge' },
       { id: 'cross_clean', ytId: 'uZw5zVU8X6w', name: 'Sandbag Cross Clean', cue: 'Clean across body to opposite shoulder (5 each direction = 10 total).', anim: 'press' },
       { id: 'low_back_lunge', ytId: 'jOUbzIkkLBQ', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'lunge' },
-      { id: 'foam_roll', ytId: 'CtoBwguLwV0', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' }
+      { id: 'foam_roll', ytId: 'CtoBwguLwV0', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' },
+      { id: 'tib_raise', ytId: 'nQKgHwi8W9E', name: 'Wall Tibialis Raise', cue: 'Back against wall, heels out, pull toes high to build heel-edge shin endurance.', anim: 'calfShin', board: true },
+      { id: 'soleus_calf', ytId: '55o-CHIn3kI', name: 'Bent-Knee Calf Raise', cue: 'Keep knees bent 20–30° to target the soleus for toe-edge carving endurance.', anim: 'calfShin', board: true },
+      { id: 'lat_box_jump', ytId: 'kJqEVtWkYHo', name: 'Lateral Box Jump', cue: 'Jump sideways onto 12–15" box, alternating sides for edge-to-edge power.', anim: 'latJump', board: true },
+      { id: 'jump_180', ytId: '0hJYeVnzE50', name: '180° Jump Squat', cue: 'Explode upward, spin 180°, land softly in athletic squat; alternate spin direction.', anim: 'latJump', board: true },
+      { id: 'copenhagen', ytId: 'yByUFuQsgCg', name: 'Copenhagen Plank', cue: 'Side plank with top knee/ankle on bench; strengthens adductors for hard carves.', anim: 'sideCore', board: true },
+      { id: 'pallof', ytId: 'gHGLwQGvtxg', name: 'Pallof Press', cue: 'Press band/cable straight from chest, resisting rotation for hip-shoulder separation.', anim: 'sideCore', board: true },
+      { id: 'side_plank_dip', ytId: 'BWQRVB4LyFI', name: 'Side Plank Hip Dips', cue: 'Forearm side plank: lower hip gently toward floor and drive high with obliques.', anim: 'sideCore', board: true },
+      { id: 'wrist_rocks', ytId: 'r1HERKUN5Vw', name: 'Wrist Rocks & Palm Pulses', cue: '2 min on hands/knees: rock forward/back, side-to-side, and palm lifts for fall resilience.', anim: 'wristMob', board: true },
+      { id: 'cossack', ytId: 'JaCbmoDqUc4', name: 'Cossack Squat', cue: 'Wide stance, sit deep into one hip with opposite toes up; builds sideways hip mobility.', anim: 'cossack', board: true },
+      { id: 'hip_90_90', ytId: '6CmdLThQWjE', name: '90/90 Hip Switches', cue: 'Seated with knees at 90°/90°, rotate hips smoothly side-to-side without rounding back.', anim: 'cossack', board: true }
     ];
     const MOVE_BY_ID = Object.fromEntries(KEY_MOVES.map(m => [m.id, m]));
 
@@ -1104,15 +1189,25 @@
       [/\bsandbag cross clean\b/gi, 'cross_clean'],
       [/\b(?:15\/15\s+)?low back lunge\b/gi, 'low_back_lunge'],
       [/\bFoam Roll Complex\b/gi, 'foam_roll'],
+      [/\bwall tibialis raises?\b/gi, 'tib_raise'],
+      [/\bbent-knee calf raises?\b/gi, 'soleus_calf'],
+      [/\blateral box jumps?\b/gi, 'lat_box_jump'],
+      [/\b180° jump squats?\b/gi, 'jump_180'],
+      [/\bCopenhagen planks?\b/gi, 'copenhagen'],
+      [/\bPallof press(?:es)?\b/gi, 'pallof'],
+      [/\bside plank hip dips?\b/gi, 'side_plank_dip'],
+      [/\bwrist rocks(?: & palm pulses)?\b/gi, 'wrist_rocks'],
+      [/\bCossack squats?\b/gi, 'cossack'],
+      [/\b90\/90 hip switches?\b/gi, 'hip_90_90'],
       [/\bbox jumps\b/gi, 'tjt']
     ];
 
     const STORAGE_KEY = 'dryland_ski_prep_v2';
-    const defaultState = { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
+    const defaultState = { schemaVersion: 2, sport: 'snowboard', profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
     let state = loadState();
 
     function cloneDefaultState() {
-      return { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
+      return { schemaVersion: 2, sport: 'snowboard', profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
     }
     function loadState() {
       try {
@@ -1120,6 +1215,7 @@
         if (!raw) return cloneDefaultState();
         return {
           ...cloneDefaultState(), ...raw,
+          sport: raw.sport === 'ski' ? 'ski' : 'snowboard',
           visualMode: raw.visualMode === '3d' ? '3d' : 'yt',
           animPaused: Boolean(raw.animPaused),
           showGuides: raw.showGuides !== false,
@@ -1178,7 +1274,8 @@
       if (/sandbag/.test(text)) eq.push(sb);
       if (/db|scotty bob|slasher|spectacular|man maker/.test(text)) eq.push(db);
       if (/pull-up|chin-up/.test(text)) eq.push('Pull-up Bar');
-      if (/leg curl|hamstring hell/.test(text)) eq.push('Bench');
+      if (/leg curl|hamstring hell|copenhagen/.test(text)) eq.push('Bench');
+      if (/pallof/.test(text)) eq.push('Band / Cable');
       if (/foam roll|roller/.test(text)) eq.push('Foam Roller');
       if (/miles|bike/.test(text)) eq.push('Run / Bike');
       return eq;
@@ -1218,60 +1315,88 @@
         : week <= 4
           ? `5 rds: ${week === 3 ? '4x' : '5x'} renegade man maker 15/25# DBs · 3/6x chin-ups · lat + pec stretch`
           : `4 rds: 5x sandbag toss & chase 40/60# · ${week === 5 ? '2/5x' : '3/6x'} mixed-grip pull-ups · lat + pec stretch`;
-      const hamA = week === 1 ? '3 rds: 15x poor man’s leg curl · pigeon stretch'
+      const isBoard = state.sport === 'snowboard';
+      const hamBase = week === 1 ? '3 rds: 15x poor man’s leg curl · pigeon stretch'
         : week === 2 ? '3 rds: 20x poor man’s leg curl · pigeon stretch'
         : week === 3 ? '3 rds: 10x 1-leg poor man’s leg curl · pigeon stretch'
         : week === 4 ? '3 rds: 15x 1-leg poor man’s leg curl · 3/3/3 toe touch complex'
         : `2 rds: ${week === 5 ? '15x' : '20x'} hamstring hell · 3/3/3 toe touch complex`;
+      const hamA = isBoard
+        ? `${hamBase} · 15x bent-knee calf raises · 15x wall tibialis raises`
+        : hamBase;
       const eccBlock = week <= 2 ? `${week === 1 ? 8 : 10} rds: Mini Leg Blaster · 3x Scotty Bob 15/25# · hip flexor stretch`
         : week === 3 ? '3 rds: Full Leg Blaster · 4x Scotty Bob 15/25# · hip flexor stretch · 4 rds: Mini Leg Blaster · 4x Scotty Bob 15/25# · pigeon stretch'
         : week === 4 ? '4 rds: Full Leg Blaster · 4x Scotty Bob 15/25# · hip flexor stretch · 2 rds: Mini Leg Blaster · 4x Scotty Bob 15/25# · pigeon stretch'
         : `${week === 5 ? 5 : week === 6 ? 6 : 7} rds: Full Leg Blaster · ${week === 5 ? 5 : week === 6 ? 6 : 7}x Scotty Bob 15/25# · hip flexor stretch`;
-      const grind = week <= 2 ? '4-rd Grind: 5x backwards sandbag drag 40/60# · 10x kneeling slasher 15/25# · 10x sandbag good morning 40/60#'
-        : week <= 4 ? `${week === 3 ? 4 : 5}-rd Grind: 10x DB crawl 15/25# · 5x sandbag get-up 40/60# · 15/15 standing founder`
-        : `${week === 7 ? 3 : 5}-rd Grind: 10x DB pass-through 15/25# · 5x sandbag cross clean 40/60# · 15/15 low back lunge`;
+      const grind = isBoard
+        ? (week <= 2
+            ? '4-rd Grind: 5x backwards sandbag drag 40/60# · 10x kneeling slasher 15/25# · 20s/side Copenhagen plank · 10x sandbag good morning 40/60#'
+            : week <= 4
+              ? `${week === 3 ? 4 : 5}-rd Grind: 10x/side Pallof press · 5x sandbag get-up 40/60# · 12x/side side plank hip dips · 15/15 standing founder`
+              : `${week === 7 ? 3 : 5}-rd Grind: 10x DB pass-through 15/25# · 25s/side Copenhagen plank · 5x sandbag cross clean 40/60# · 15/15 low back lunge`)
+        : (week <= 2
+            ? '4-rd Grind: 5x backwards sandbag drag 40/60# · 10x kneeling slasher 15/25# · 10x sandbag good morning 40/60#'
+            : week <= 4
+              ? `${week === 3 ? 4 : 5}-rd Grind: 10x DB crawl 15/25# · 5x sandbag get-up 40/60# · 15/15 standing founder`
+              : `${week === 7 ? 3 : 5}-rd Grind: 10x DB pass-through 15/25# · 5x sandbag cross clean 40/60# · 15/15 low back lunge`);
       const runDist = week <= 2 ? '3 miles (or 30–40 min bike)' : week <= 4 ? '3.5 miles (or 35–45 min bike)' : '4 miles (or 45–55 min bike)';
+
+      const warmA1 = isBoard
+        ? '10 squats · 15x wall tibialis raises · 15x bent-knee calf raises · 10 box jumps · 5 HR push-ups · instep stretch'
+        : '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch';
+      const warmA4 = isBoard
+        ? '10x 180° jump squats · 15x wall tibialis raises · 15x bent-knee calf raises · 5 HR push-ups · instep stretch'
+        : '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch';
+      const warmB = isBoard
+        ? '2 min wrist rocks & palm pulses · 10 squats · 5 walking lunges · 5 HR push-ups · instep stretch'
+        : '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch';
+      const day3Mob = isBoard
+        ? '10x Cossack squats · 10x 90/90 hip switches · instep stretch · hip flexor stretch'
+        : 'Instep stretch · hip flexor stretch';
 
       const liftAMove = week <= 4 ? 'sandbag_cp' : 'getup_run';
       const liftBMove = week <= 2 ? 'spectacular' : week <= 4 ? 'man_maker' : 'getup_run';
       const hamMove = week <= 4 ? 'poor_mans_curl' : 'ham_hell';
       const eccMove = week <= 2 ? 'mini_blaster' : 'full_blaster';
-      const grindMove = week <= 2 ? 'drag' : 'crawl';
+      const grindMove = isBoard ? (week <= 2 ? 'copenhagen' : week <= 4 ? 'pallof' : 'copenhagen') : (week <= 2 ? 'drag' : 'crawl');
 
       // Tuple: [blockTitle, desc, anim, defaultMoveId, timerCfg, targetRounds]
       return [
-        { key: `S${s}`, label: `Day 1 · Session ${s}`, focus: 'Leg lactate tolerance, upper body, total body, hamstrings', items: [
-          ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt', null, 3],
+        { key: `S${s}`, label: `Day 1 · Session ${s}`, focus: isBoard ? 'Leg lactate tolerance, toe/heel edge calves & shins, upper body' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: [
+          ['Warm-up A (3 rds)', warmA1, 'boxJump', isBoard ? 'tib_raise' : 'tjt', null, 3],
           ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt', { mode: 'tjt' }, 0]] : []),
           ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: d1Rds }, 0],
           ['Strength', liftA, 'press', liftAMove, null, liftARds],
-          ['Hamstrings', hamA, 'bridge', hamMove, null, hamRds]
+          [isBoard ? 'Hamstrings & Edge Endurance' : 'Hamstrings', hamA, 'bridge', hamMove, null, hamRds]
         ]},
-        { key: `S${s+1}`, label: `Day 2 · Session ${s+1}`, focus: 'Eccentric leg strength, upper body, chassis integrity', items: [
-          ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster', null, 3],
+        { key: `S${s+1}`, label: `Day 2 · Session ${s+1}`, focus: isBoard ? 'Eccentric leg strength, wrist prep, rotational core & adductors' : 'Eccentric leg strength, upper body, chassis integrity', items: [
+          ['Warm-up B (3 rds)', warmB, isBoard ? 'wristMob' : 'squat', isBoard ? 'wrist_rocks' : 'mini_blaster', null, 3],
           ['Blasters', eccBlock, 'squat', eccMove, { mode: 'rest30' }, eccRds],
-          ['Grind', grind, 'plankRow', grindMove, null, grindRds],
+          ['Grind', grind, isBoard ? 'sideCore' : 'plankRow', grindMove, null, grindRds],
           ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll', null, 0]
         ]},
-        { key: `S${s+2}`, label: `Day 3 · Session ${s+2}`, focus: 'Recovery run / bike', items: [
+        { key: `S${s+2}`, label: `Day 3 · Session ${s+2}`, focus: isBoard ? 'Recovery cardio + sideways/rotational hip mobility' : 'Recovery run / bike', items: [
           ['Easy Cardio', runDist, 'lunge', 'low_back_lunge', null, 0],
-          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll', 'foam_roll', null, 2]
+          ['Mobility (2 rds)', day3Mob, isBoard ? 'cossack' : 'foamRoll', isBoard ? 'cossack' : 'foam_roll', null, 2]
         ]},
-        { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: week === 7
+        { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : (isBoard ? 'Lateral/rotational edge power, toe/heel calves & shins, total body' : 'Leg lactate tolerance, upper body, total body, hamstrings'), items: week === 7
           ? []
           : [
-              ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt', null, 3],
-              ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: emomRds }, 0],
+              ['Warm-up A (3 rds)', warmA4, isBoard ? 'latJump' : 'boxJump', isBoard ? 'jump_180' : 'tjt', null, 3],
+              ['EMOM', isBoard
+                ? `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''} · alternating lateral box jumps`
+                : `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`,
+                isBoard ? 'latJump' : 'boxJump', isBoard ? 'lat_box_jump' : 'tjt', { mode: 'emom', rounds: emomRds }, 0],
               ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBMove, null, liftBRds],
-              ['Hamstrings', hamA, 'bridge', hamMove, null, hamRds]
+              [isBoard ? 'Hamstrings & Edge Endurance' : 'Hamstrings', hamA, 'bridge', hamMove, null, hamRds]
             ]
         },
-        { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : 'Eccentric leg strength, upper body, chassis integrity', items: week === 7
+        { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, isRest: week === 7, focus: week === 7 ? 'TOTAL REST' : (isBoard ? 'Eccentric leg strength, wrist prep, rotational core & adductors' : 'Eccentric leg strength, upper body, chassis integrity'), items: week === 7
           ? []
           : [
-              ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster', null, 3],
+              ['Warm-up B (3 rds)', warmB, isBoard ? 'wristMob' : 'squat', isBoard ? 'wrist_rocks' : 'mini_blaster', null, 3],
               ['Blasters', eccBlock, 'squat', eccMove, { mode: 'rest30' }, eccRds],
-              ['Grind', grind, 'plankRow', grindMove, null, grindRds],
+              ['Grind', grind, isBoard ? 'sideCore' : 'plankRow', grindMove, null, grindRds],
               ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll', null, 0]
             ]
         }
@@ -1491,7 +1616,7 @@
         }
         const wave = Math.sin(p * Math.PI * 2), k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
         const PRI = '#38bdf8', SEC = '#f59e0b', BODY = '#cbd5e1', DARK = '#475569';
-        if (currentAnim === 'boxJump') {
+        if (currentAnim === 'boxJump' || currentAnim === 'latJump') {
           ctx.fillStyle = '#334155'; ctx.fillRect(cx + 22, floorY - 46, 66, 46);
           const hop = p > 0.2 && p < 0.75 ? Math.sin(((p - 0.2) / 0.55) * Math.PI) : 0;
           const x = cx - 42 + (p > 0.2 && p < 0.8 ? Math.min(1, (p - 0.2) / 0.3) * 92 : 0);
@@ -1727,7 +1852,7 @@
         if (!sheetOpen || visualMode === 'yt') return;
         controls.update();
         plumbLine.visible = showGuides;
-        boxMesh.visible = currentAnim === 'boxJump';
+        boxMesh.visible = currentAnim === 'boxJump' || currentAnim === 'latJump';
         benchMesh.visible = currentAnim === 'bridge';
         rigFrame.visible = currentAnim === 'pullup';
         rollerMesh.visible = currentAnim === 'foamRoll';
@@ -1738,7 +1863,7 @@
         const s = Math.sin(p * Math.PI * 2), k = (1 - Math.cos(p * Math.PI * 2)) * 0.5;
         resetPose();
 
-        if (currentAnim === 'boxJump') {
+        if (currentAnim === 'boxJump' || currentAnim === 'latJump') {
           const hop = p > 0.2 && p < 0.72 ? Math.sin(((p - 0.2) / 0.52) * Math.PI) : 0;
           const forward = p > 0.2 && p < 0.8 ? Math.min(1, (p - 0.2) / 0.28) : (p >= 0.8 ? Math.max(0, 1 - (p - 0.8) / 0.18) : 0);
           const onBox = p >= 0.44 && p <= 0.76 ? 0.36 : 0;
@@ -1785,7 +1910,7 @@
             armL.elbow.rotation.x = armR.elbow.rotation.x = Math.PI * (0.52 - press * 0.46);
             armL.upper.material = armR.upper.material = glowPrimary; legL.thigh.material = legR.thigh.material = glowSec;
           }
-        } else if (currentAnim === 'plankRow') {
+        } else if (currentAnim === 'plankRow' || currentAnim === 'sideCore' || currentAnim === 'wristMob') {
           rig.rotation.x = -Math.PI / 2.25;
           const push = p < 0.35 ? Math.sin((p / 0.35) * Math.PI) : 0;
           const rowL = p >= 0.35 && p < 0.68 ? Math.sin(((p - 0.35) / 0.33) * Math.PI) : 0;
@@ -1893,14 +2018,26 @@
     const nextBtn = document.getElementById('next-sess-btn');
     const profMen = document.getElementById('prof-men');
     const profWomen = document.getElementById('prof-women');
+    const sportBoard = document.getElementById('sport-board');
+    const sportSki = document.getElementById('sport-ski');
 
     function syncProfileUI() {
       profMen.classList.toggle('active', state.profile === 'men');
       profWomen.classList.toggle('active', state.profile === 'women');
+      const isBoard = state.sport === 'snowboard';
+      sportBoard.classList.toggle('active', isBoard);
+      sportSki.classList.toggle('active', !isBoard);
+      document.getElementById('brand-icon').textContent = isBoard ? 'BRD' : 'SKI';
+      document.getElementById('app-title').textContent = isBoard ? 'Dryland Snowboard Prep' : 'Dryland Ski Prep';
+      document.getElementById('app-sub').textContent = isBoard ? '7-Week Plan · Snowboard Coach & Log' : '7-Week Plan · Ski Coach & Log';
     }
     syncProfileUI();
     [profMen, profWomen].forEach(b => b.onclick = () => {
       haptic(12); state.profile = b.dataset.profile; saveState(); syncProfileUI(); renderWorkout();
+    });
+    [sportBoard, sportSki].forEach(b => b.onclick = () => {
+      haptic(12); state.sport = b.dataset.sport; saveState(); syncProfileUI(); renderWorkout();
+      showToast(state.sport === 'snowboard' ? 'Snowboard Mode active' : 'Ski Mode active');
     });
 
     for (let w = 1; w <= 7; w++) {
@@ -2004,7 +2141,7 @@
           <div class="rest-card">
             <div class="rest-icon">❄</div>
             <h3 class="rest-title">Scheduled Recovery Day</h3>
-            <p class="rest-body">No structured training today. Prioritize sleep, hydration, light walking, and mobility so your legs peak for ski season.</p>
+            <p class="rest-body">No structured training today. Prioritize sleep, hydration, light walking, and mobility so your legs peak for the mountain.</p>
           </div>`;
       } else {
         sess.items.forEach(([block, desc, anim, moveId, timerCfg, targetRds], i) => {
@@ -2347,7 +2484,8 @@
     KEY_MOVES.forEach(m => {
       const div = document.createElement('div');
       div.className = 'km-item';
-      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="km-meta">${m.cue}</div></div><div class="ex-actions"><button class="pill edit-km-btn" type="button" style="padding:5px 9px; min-height:30px; font-size:11px;">Edit</button><button class="btn-demo" type="button">Demo</button></div>`;
+      const tag = m.board ? '<span class="board-tag">Board</span>' : '';
+      div.innerHTML = `<div><div class="ex-title">${m.name}${tag}</div><div class="km-meta">${m.cue}</div></div><div class="ex-actions"><button class="pill edit-km-btn" type="button" style="padding:5px 9px; min-height:30px; font-size:11px;">Edit</button><button class="btn-demo" type="button">Demo</button></div>`;
       div.onclick = () => openDemoSheet(m.name, m.cue, m.anim, m.id);
       div.querySelector('.edit-km-btn').onclick = (e) => { e.stopPropagation(); openEditVideoModal(m.id); };
       kmList.appendChild(div);
@@ -2447,6 +2585,7 @@
         }
         state = {
           ...state,
+          sport: incoming?.sport || state.sport,
           profile: incoming?.profile || state.profile,
           customVideos: { ...state.customVideos, ...(incoming?.customVideos || {}) },
           tjt: { s1: incoming?.tjt?.s1 ?? state.tjt.s1, s16: incoming?.tjt?.s16 ?? state.tjt.s16, s31: incoming?.tjt?.s31 ?? state.tjt.s31 },
