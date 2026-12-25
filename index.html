@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#080c14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Dryland Ski Prep · Video & 3D Coach</title>
   <script type="importmap">
     {
@@ -96,6 +99,7 @@
     .section-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 420px) { .grid-2 { grid-template-columns: 1fr; } }
 
     /* Controls */
@@ -152,12 +156,18 @@
     }
     .ex-title { font-size: 14px; font-weight: 700; color: var(--text); }
     .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .ex-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .btn-3d {
       flex-shrink: 0; padding: 6px 12px; min-height: 32px; border-radius: 999px;
       font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
       background: var(--panel-3); border: 1px solid var(--border-strong); color: var(--text-2);
     }
     .ex-item.active .btn-3d { background: var(--accent); color: #04101c; border-color: var(--accent); }
+    .btn-timer-launch {
+      padding: 6px 10px; min-height: 32px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399;
+    }
 
     /* Mode Switcher & Stage */
     .stage-mode-bar {
@@ -259,6 +269,31 @@
       font-size: 12px; color: #fcd34d;
     }
 
+    /* Tap-Friendly RPE Strip */
+    .rpe-strip {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px;
+    }
+    .rpe-btn {
+      padding: 8px 0; min-height: 36px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .rpe-btn.active {
+      background: var(--accent); color: #04101c; border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(56,189,248,0.35);
+    }
+
+    /* Progress Stats */
+    .stat-tile {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tjt-bars { display: grid; gap: 8px; margin-top: 12px; }
+    .tjt-bar-row { display: grid; grid-template-columns: 78px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; }
+    .tjt-bar-track { height: 10px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+    .tjt-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); border-radius: 999px; transition: width .3s ease; }
+
     /* Log & Timer */
     .done-pill {
       display: inline-flex; align-items: center; gap: 8px;
@@ -269,6 +304,10 @@
     .done-pill input { width: 18px; height: 18px; accent-color: var(--accent-2); margin: 0; padding: 0; }
     .timer-big { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
     .status-note { font-size: 12px; font-weight: 600; color: var(--accent-2); min-height: 16px; }
+    .wake-badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
 
     /* Bottom Nav */
     nav.bottom {
@@ -339,7 +378,7 @@
         <div class="card-header" style="margin-bottom:10px;">
           <div>
             <div class="ex-title" id="active-ex-name" style="font-size:16px;">Select an exercise</div>
-            <div class="ex-meta" id="active-ex-cue">Watch the official exercise demo or switch to the offline 3D coach</div>
+            <div class="ex-meta" id="active-ex-cue">Watch the exercise demo or switch to the offline 3D coach</div>
           </div>
         </div>
 
@@ -348,9 +387,12 @@
             <button id="mode-yt-btn" class="active" type="button">YouTube Demo</button>
             <button id="mode-3d-btn" type="button">3D Coach</button>
           </div>
-          <a id="yt-external-link" class="yt-link-btn" href="https://www.youtube.com/watch?v=zrQN3qOIy44" target="_blank" rel="noopener noreferrer">
-            Open in YouTube ↗
-          </a>
+          <div class="row" style="gap:6px;">
+            <button id="edit-yt-btn" class="pill" type="button" style="padding:5px 10px; min-height:30px; font-size:11px;">Edit Video</button>
+            <a id="yt-external-link" class="yt-link-btn" href="https://www.youtube.com/watch?v=zrQN3qOIy44" target="_blank" rel="noopener noreferrer">
+              YouTube ↗
+            </a>
+          </div>
         </div>
 
         <div class="toolbar-4 hidden" id="toolbar-3d">
@@ -393,15 +435,22 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="section-title">Session Log</h2>
-          <span class="status-note" id="save-status" aria-live="polite"></span>
+          <div>
+            <h2 class="section-title">Session Log</h2>
+            <span class="status-note" id="save-status" aria-live="polite"></span>
+          </div>
+          <button id="quick-fill-btn" class="pill" type="button" style="min-height:32px; font-size:11px;">Quick-Fill Loads</button>
         </div>
         <div class="grid-2">
           <label>Date <input type="date" id="log-date" /></label>
           <label>Time (min) <input type="number" id="log-time" placeholder="45" /></label>
-          <label>RPE (1–10) <input type="number" id="log-rpe" min="1" max="10" placeholder="7" /></label>
-          <label>Loads / TJT Reps <input type="text" id="log-loads" placeholder="60#, 25# DBs, 14/min" /></label>
         </div>
+        <div style="margin-top:10px;">
+          <label>RPE (1–10) — Tap to rate</label>
+          <input type="hidden" id="log-rpe" />
+          <div class="rpe-strip" id="rpe-strip"></div>
+        </div>
+        <label style="margin-top:10px;">Loads / TJT Reps <input type="text" id="log-loads" placeholder="60#, 25# DBs, 14/min" /></label>
         <label style="margin-top:10px;">Notes / Mobility <textarea id="log-notes" rows="2" placeholder="Legs, walk/mobility, scaling..."></textarea></label>
         <div class="row" style="margin-top:12px; justify-content:space-between;">
           <label class="done-pill">
@@ -425,7 +474,10 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="section-title">Interval Timer (EMOM / 2-Min Test)</h2>
+          <div class="row" style="gap:8px;">
+            <h2 class="section-title">Interval Timer</h2>
+            <span id="wake-badge" class="wake-badge hidden">Screen Awake</span>
+          </div>
           <label class="done-pill" style="padding:5px 10px; font-size:12px;">
             <input type="checkbox" id="sound-toggle" checked /> Beeps
           </label>
@@ -462,7 +514,7 @@
         <div class="card-header" style="margin-bottom:6px;">
           <div>
             <h2 class="section-title">Key Moves &amp; Counting Rules</h2>
-            <div class="sub">Tap any of the 20 moves to watch its YouTube demo &amp; form breakdown</div>
+            <div class="sub">Tap a move to watch its YouTube demo · Tap Edit to swap any video URL</div>
           </div>
         </div>
         <div id="key-moves-list"></div>
@@ -471,7 +523,27 @@
 
     <section id="tab-data" class="grid hidden">
       <div class="card">
-        <h2 class="section-title">Progress &amp; Backup</h2>
+        <h2 class="section-title" style="margin-bottom:12px;">Training Progress &amp; TJT Trend</h2>
+        <div class="grid-3">
+          <div class="stat-tile">
+            <div class="stat-val" id="dash-done">0/35</div>
+            <div class="stat-lbl">Sessions</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="dash-mins">0</div>
+            <div class="stat-lbl">Total Min</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="dash-rpe">--</div>
+            <div class="stat-lbl">Avg RPE</div>
+          </div>
+        </div>
+        <div class="tjt-bars" id="tjt-bars"></div>
+        <div class="sub" id="tjt-delta-note" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Backup &amp; Restore</h2>
         <div class="sub" id="completion-stats" style="margin:6px 0 14px;"></div>
         <div class="row">
           <button id="export-json-btn">Export JSON</button>
@@ -498,12 +570,17 @@
       Key Moves
     </button>
     <button data-tab="data">
-      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
-      Backup
+      <svg viewBox="0 0 24 24"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
+      Progress
     </button>
   </nav>
 
   <script type="module">
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
     const ANIM_GUIDES = {
       squat: {
         label: 'Squat / Leg Blaster',
@@ -617,7 +694,6 @@
       }
     };
 
-    // All 20 Key Moves with verified YouTube exercise demonstration IDs
     const KEY_MOVES = [
       { id: 'tjt', ytId: 'zrQN3qOIy44', name: 'TJT to Box (Touch/Jump/Touch)', cue: '1 rep = feet land on 12–15" box. Max reps in 2 min for assessment.', anim: 'boxJump' },
       { id: 'mini_blaster', ytId: 'snSGnFM2KO0', name: 'Mini Leg Blaster', cue: '10 air squats, 5 lunges/leg, 5 jumping lunges/leg, 5 jump squats unbroken.', anim: 'squat' },
@@ -640,15 +716,14 @@
       { id: 'low_back_lunge', ytId: 'jOUbzIkkLBQ', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'lunge' },
       { id: 'foam_roll', ytId: 'CtoBwguLwV0', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' }
     ];
-
     const MOVE_BY_ID = Object.fromEntries(KEY_MOVES.map(m => [m.id, m]));
 
     const STORAGE_KEY = 'dryland_ski_prep_v2';
-    const defaultState = { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
+    const defaultState = { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
     let state = loadState();
 
     function cloneDefaultState() {
-      return { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, logs: {} };
+      return { schemaVersion: 2, profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
     }
     function loadState() {
       try {
@@ -660,12 +735,25 @@
           animPaused: Boolean(raw.animPaused),
           showGuides: raw.showGuides !== false,
           tjt: { ...defaultState.tjt, ...(raw.tjt || {}) },
+          customVideos: raw.customVideos && typeof raw.customVideos === 'object' ? raw.customVideos : {},
           logs: raw.logs && typeof raw.logs === 'object' ? raw.logs : {}
         };
       } catch { return cloneDefaultState(); }
     }
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, schemaVersion: 2 }));
+    }
+
+    function extractYouTubeId(input) {
+      if (!input) return null;
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function getYtIdForMove(moveId) {
+      return state.customVideos[moveId] || MOVE_BY_ID[moveId]?.ytId || 'zrQN3qOIy44';
     }
 
     function fmtLoad(str) {
@@ -727,38 +815,38 @@
 
       return [
         { key: `S${s}`, label: `Day 1 · Session ${s}`, focus: 'Leg lactate tolerance, upper body, total body, hamstrings', items: [
-          ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt'],
-          ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt']] : []),
-          ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt'],
-          ['Strength', liftA, 'press', liftAMove],
-          ['Hamstrings', hamA, 'bridge', hamMove]
+          ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt', null],
+          ...(isTjtTest ? [['TJT Assessment', 'Max reps in 2 min. Record result.', 'boxJump', 'tjt', { mode: 'tjt' }]] : []),
+          ['EMOM', `${d1Rds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: d1Rds }],
+          ['Strength', liftA, 'press', liftAMove, null],
+          ['Hamstrings', hamA, 'bridge', hamMove, null]
         ]},
         { key: `S${s+1}`, label: `Day 2 · Session ${s+1}`, focus: 'Eccentric leg strength, upper body, chassis integrity', items: [
-          ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster'],
-          ['Blasters', eccBlock, 'squat', eccMove],
-          ['Grind', grind, 'plankRow', grindMove],
-          ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll']
+          ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster', null],
+          ['Blasters', eccBlock, 'squat', eccMove, null],
+          ['Grind', grind, 'plankRow', grindMove, null],
+          ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll', null]
         ]},
         { key: `S${s+2}`, label: `Day 3 · Session ${s+2}`, focus: 'Recovery run / bike', items: [
-          ['Easy Cardio', runDist, 'lunge', 'low_back_lunge'],
-          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll', 'foam_roll']
+          ['Easy Cardio', runDist, 'lunge', 'low_back_lunge', null],
+          ['Mobility (2 rds)', 'Instep stretch · hip flexor stretch', 'foamRoll', 'foam_roll', null]
         ]},
         { key: `S${s+3}`, label: `Day 4 · Session ${s+3}`, focus: week === 7 ? 'TOTAL REST' : 'Leg lactate tolerance, upper body, total body, hamstrings', items: week === 7
-          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll']]
+          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll', null]]
           : [
-              ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt'],
-              ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt'],
-              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBMove],
-              ['Hamstrings', hamA, 'bridge', hamMove]
+              ['Warm-up A (3 rds)', '10 squats · 5 walking lunges · 10 box jumps · 5 HR push-ups · instep stretch', 'boxJump', 'tjt', null],
+              ['EMOM', `${emomRds} rds: 25% TJT max${emomBonusForWeek(week) ? ` + ${emomBonusForWeek(week)}` : ''}`, 'boxJump', 'tjt', { mode: 'emom', rounds: emomRds }],
+              ['Strength', liftB, week <= 4 ? 'manMaker' : 'press', liftBMove, null],
+              ['Hamstrings', hamA, 'bridge', hamMove, null]
             ]
         },
         { key: `S${s+4}`, label: `Day 5 · Session ${s+4}`, focus: week === 7 ? 'TOTAL REST' : 'Eccentric leg strength, upper body, chassis integrity', items: week === 7
-          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll']]
+          ? [['Total Rest', 'No training.', 'foamRoll', 'foam_roll', null]]
           : [
-              ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster'],
-              ['Blasters', eccBlock, 'squat', eccMove],
-              ['Grind', grind, 'plankRow', grindMove],
-              ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll']
+              ['Warm-up B (3 rds)', '10 squats · 5 walking lunges · 5 HR push-ups · instep stretch', 'squat', 'mini_blaster', null],
+              ['Blasters', eccBlock, 'squat', eccMove, null],
+              ['Grind', grind, 'plankRow', grindMove, null],
+              ['Finish', 'Foam Roll Complex (~30s/area)', 'foamRoll', 'foam_roll', null]
             ]
         }
       ];
@@ -768,6 +856,7 @@
     const wrap = document.getElementById('viewer-wrap');
     const ytFrame = document.getElementById('yt-frame');
     const ytExternalLink = document.getElementById('yt-external-link');
+    const editYtBtn = document.getElementById('edit-yt-btn');
     const modeYtBtn = document.getElementById('mode-yt-btn');
     const mode3dBtn = document.getElementById('mode-3d-btn');
     const toolbar3d = document.getElementById('toolbar-3d');
@@ -780,7 +869,7 @@
     const phaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
 
     let visualMode = state.visualMode || 'yt';
-    let currentAnim = 'boxJump', currentYtId = 'zrQN3qOIy44';
+    let currentAnim = 'boxJump', currentMoveId = 'tjt', currentYtId = getYtIdForMove('tjt');
     let animPaused = Boolean(state.animPaused), showGuides = Boolean(state.showGuides);
     let playbackSpeed = 1, frozenPhase = null, resetCameraFn = () => {}, frameForAnimFn = () => {}, clockT = 0;
     let has3D = false, lastLoadedYtId = '';
@@ -792,6 +881,7 @@
       wrap.classList.toggle('yt-mode', isYt);
       ytFrame.style.display = isYt ? 'block' : 'none';
       ytExternalLink.classList.toggle('hidden', !isYt);
+      editYtBtn.classList.toggle('hidden', !isYt);
       toolbar3d.classList.toggle('hidden', isYt);
       phaseStrip3d.classList.toggle('hidden', isYt);
       badge.classList.toggle('hidden', isYt);
@@ -800,7 +890,7 @@
       else fallbackEl.classList.add('hidden');
 
       if (isYt) {
-        engineTag.textContent = 'YouTube Demo';
+        engineTag.textContent = state.customVideos[currentMoveId] ? 'Custom YouTube' : 'YouTube Demo';
         engineTag.classList.add('yt');
         loadYouTubeEmbed(currentYtId);
       } else {
@@ -813,15 +903,42 @@
       }
     }
 
-    function loadYouTubeEmbed(ytId) {
+    function loadYouTubeEmbed(ytId, force = false) {
       if (!ytId) return;
       ytExternalLink.href = `https://www.youtube.com/watch?v=${ytId}`;
       if (visualMode !== 'yt') return;
-      if (lastLoadedYtId === ytId) return;
+      if (!force && lastLoadedYtId === ytId) return;
       lastLoadedYtId = ytId;
       ytFrame.src = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`;
     }
 
+    function promptEditVideo(moveId) {
+      const move = MOVE_BY_ID[moveId];
+      const current = getYtIdForMove(moveId);
+      const ans = window.prompt(
+        `Paste a YouTube URL or 11-character video ID for "${move?.name || moveId}".\nLeave blank to reset to default.`,
+        `https://www.youtube.com/watch?v=${current}`
+      );
+      if (ans === null) return;
+      if (ans.trim() === '') {
+        delete state.customVideos[moveId];
+      } else {
+        const parsed = extractYouTubeId(ans);
+        if (!parsed) {
+          window.alert('Could not find a valid YouTube video ID in that link.');
+          return;
+        }
+        state.customVideos[moveId] = parsed;
+      }
+      saveState();
+      if (currentMoveId === moveId) {
+        currentYtId = getYtIdForMove(moveId);
+        loadYouTubeEmbed(currentYtId, true);
+        updateStageModeUI();
+      }
+    }
+
+    editYtBtn.onclick = () => promptEditVideo(currentMoveId);
     modeYtBtn.onclick = () => { visualMode = 'yt'; state.visualMode = 'yt'; saveState(); updateStageModeUI(); };
     mode3dBtn.onclick = () => { visualMode = '3d'; state.visualMode = '3d'; saveState(); updateStageModeUI(); };
 
@@ -854,8 +971,9 @@
 
     function selectExerciseVisual(name, cue, anim, moveId, shouldScroll = false) {
       const move = MOVE_BY_ID[moveId];
+      currentMoveId = moveId || 'tjt';
       currentAnim = anim || move?.anim || 'squat';
-      currentYtId = move?.ytId || 'zrQN3qOIy44';
+      currentYtId = getYtIdForMove(currentMoveId);
       frozenPhase = null;
       clockT = 0;
       document.getElementById('active-ex-name').textContent = name;
@@ -863,6 +981,7 @@
       updateCoachBox(currentAnim);
       updateViewerBadge();
       if (visualMode === 'yt') {
+        engineTag.textContent = state.customVideos[currentMoveId] ? 'Custom YouTube' : 'YouTube Demo';
         loadYouTubeEmbed(currentYtId);
       } else {
         ytExternalLink.href = `https://www.youtube.com/watch?v=${currentYtId}`;
@@ -1314,6 +1433,28 @@
       startFallback2D();
     }
 
+    // --- SCREEN WAKE LOCK FOR TIMERS ---
+    let wakeLock = null;
+    const wakeBadge = document.getElementById('wake-badge');
+    async function acquireWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeBadge.classList.remove('hidden');
+        wakeLock.addEventListener('release', () => { wakeBadge.classList.add('hidden'); });
+      } catch {}
+    }
+    async function releaseWakeLock() {
+      if (wakeLock) {
+        try { await wakeLock.release(); } catch {}
+        wakeLock = null;
+      }
+      wakeBadge.classList.add('hidden');
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && timerInterval) acquireWakeLock();
+    });
+
     function beep(freq = 880, duration = 0.14) {
       if (!document.getElementById('sound-toggle')?.checked) return;
       try {
@@ -1326,6 +1467,27 @@
       } catch {}
     }
 
+    // --- TAP-FRIENDLY RPE STRIP ---
+    const rpeStrip = document.getElementById('rpe-strip');
+    const rpeInput = document.getElementById('log-rpe');
+    for (let r = 1; r <= 10; r++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rpe-btn';
+      btn.textContent = r;
+      btn.dataset.rpe = r;
+      btn.onclick = () => {
+        rpeInput.value = rpeInput.value === String(r) ? '' : String(r);
+        syncRpeUI();
+      };
+      rpeStrip.appendChild(btn);
+    }
+    function syncRpeUI() {
+      const val = String(rpeInput.value || '');
+      rpeStrip.querySelectorAll('.rpe-btn').forEach(b => b.classList.toggle('active', b.dataset.rpe === val));
+    }
+
+    // --- UI & WORKOUT RENDER ---
     const weekSelect = document.getElementById('week-select');
     const sessionSelect = document.getElementById('session-select');
     const profMen = document.getElementById('prof-men');
@@ -1344,9 +1506,9 @@
       weekSelect.appendChild(opt);
     }
 
-    function renderSessionSelect() {
+    function renderSessionSelect(keepIdx = true) {
       const w = Number(weekSelect.value);
-      const prev = sessionSelect.value || '0';
+      const prev = keepIdx ? (sessionSelect.value || '0') : '0';
       const sessions = buildWeekSessions(w);
       sessionSelect.innerHTML = '';
       sessions.forEach((sess, i) => {
@@ -1356,6 +1518,18 @@
       });
       sessionSelect.value = Math.min(Number(prev), sessions.length - 1);
       renderWorkout();
+    }
+
+    function launchTimerFromWorkout(cfg) {
+      clearInterval(timerInterval); timerInterval = null;
+      releaseWakeLock();
+      document.getElementById('timer-start-btn').textContent = 'Start';
+      document.getElementById('timer-mode').value = cfg.mode;
+      if (cfg.rounds) document.getElementById('timer-rounds').value = cfg.rounds;
+      curRound = 1;
+      remaining = cfg.mode === 'tjt' ? 120 : 60;
+      updateTimerDisplay();
+      switchTab('timers');
     }
 
     function renderWorkout() {
@@ -1368,16 +1542,25 @@
 
       const list = document.getElementById('exercise-list');
       list.innerHTML = '';
-      sess.items.forEach(([block, desc, anim, moveId], i) => {
+      sess.items.forEach(([block, desc, anim, moveId, timerCfg], i) => {
         const div = document.createElement('div');
         div.className = 'ex-item' + (i === 0 ? ' active' : '');
         const formatted = fmtLoad(desc);
-        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><button class="btn-3d" type="button">Demo</button>`;
+        const timerBtnHtml = timerCfg
+          ? `<button class="btn-timer-launch" type="button">${timerCfg.mode === 'tjt' ? '2m Test' : `${timerCfg.rounds}m Timer`}</button>`
+          : '';
+        div.innerHTML = `<div><div class="ex-title">${block}</div><div class="ex-meta">${formatted}</div></div><div class="ex-actions">${timerBtnHtml}<button class="btn-3d" type="button">Demo</button></div>`;
         div.onclick = () => {
           list.querySelectorAll('.ex-item').forEach(el => el.classList.remove('active'));
           div.classList.add('active');
           selectExerciseVisual(block, formatted, anim, moveId, false);
         };
+        if (timerCfg) {
+          div.querySelector('.btn-timer-launch').onclick = (e) => {
+            e.stopPropagation();
+            launchTimerFromWorkout(timerCfg);
+          };
+        }
         list.appendChild(div);
         if (i === 0) selectExerciseVisual(block, formatted, anim, moveId, false);
       });
@@ -1385,12 +1568,23 @@
       const log = state.logs[sess.key] || {};
       document.getElementById('log-date').value = log.date || new Date().toISOString().slice(0, 10);
       document.getElementById('log-time').value = log.time || '';
-      document.getElementById('log-rpe').value = log.rpe || '';
+      rpeInput.value = log.rpe || '';
+      syncRpeUI();
       document.getElementById('log-loads').value = log.loads || '';
       document.getElementById('log-notes').value = log.notes || '';
       document.getElementById('log-done').checked = Boolean(log.done);
       document.getElementById('save-status').textContent = '';
     }
+
+    document.getElementById('quick-fill-btn').onclick = () => {
+      const w = Number(weekSelect.value);
+      const emom = calcEmomReps(w);
+      const isWomen = state.profile === 'women';
+      const base = isWomen ? '40# SB, 15# DBs' : '60# SB, 25# DBs';
+      document.getElementById('log-loads').value = emom ? `${base}, ${emom}/min EMOM` : base;
+      if (!document.getElementById('log-time').value) document.getElementById('log-time').value = '45';
+      document.getElementById('save-status').textContent = 'Loads filled';
+    };
 
     document.getElementById('save-log-btn').onclick = () => {
       const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
@@ -1398,16 +1592,16 @@
       state.logs[sess.key] = {
         date: document.getElementById('log-date').value,
         time: document.getElementById('log-time').value,
-        rpe: document.getElementById('log-rpe').value,
+        rpe: rpeInput.value,
         loads: document.getElementById('log-loads').value,
         notes: document.getElementById('log-notes').value,
         done: document.getElementById('log-done').checked
       };
-      saveState(); renderSessionSelect(); updateStats();
+      saveState(); renderSessionSelect(true); updateStats();
       document.getElementById('save-status').textContent = 'Saved ✓';
     };
 
-    weekSelect.onchange = renderSessionSelect;
+    weekSelect.onchange = () => renderSessionSelect(false);
     sessionSelect.onchange = renderWorkout;
     document.getElementById('reset-cam-btn').onclick = () => resetCameraFn();
 
@@ -1442,7 +1636,7 @@
     ['s1', 's16', 's31'].forEach(k => {
       const el = document.getElementById(`tjt-${k}`);
       el.value = state.tjt[k] ?? '';
-      el.oninput = () => { state.tjt[k] = el.value; saveState(); renderTjtSummary(); renderWorkout(); };
+      el.oninput = () => { state.tjt[k] = el.value; saveState(); renderTjtSummary(); renderWorkout(); updateStats(); };
     });
     function renderTjtSummary() {
       document.getElementById('tjt-calc-summary').textContent =
@@ -1459,9 +1653,15 @@
       document.getElementById('timer-round-label').textContent = mode === 'tjt' ? '2-Min Max Assessment' : `Round ${curRound} / ${rounds}`;
     }
     document.getElementById('timer-start-btn').onclick = () => {
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-start-btn').textContent = 'Start'; return; }
+      if (timerInterval) {
+        clearInterval(timerInterval); timerInterval = null;
+        releaseWakeLock();
+        document.getElementById('timer-start-btn').textContent = 'Start';
+        return;
+      }
       beep(660, 0.12); document.getElementById('timer-status').textContent = '';
       document.getElementById('timer-start-btn').textContent = 'Pause';
+      acquireWakeLock();
       timerInterval = setInterval(() => {
         remaining--;
         if (remaining > 0 && remaining <= 3) beep(740, 0.08);
@@ -1469,7 +1669,12 @@
           const mode = document.getElementById('timer-mode').value;
           const rounds = Number(document.getElementById('timer-rounds').value) || 20;
           if (mode === 'emom' && curRound < rounds) { curRound++; remaining = 60; beep(980, 0.22); }
-          else { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-start-btn').textContent = 'Start'; remaining = 0; beep(520, 0.35); }
+          else {
+            clearInterval(timerInterval); timerInterval = null;
+            releaseWakeLock();
+            document.getElementById('timer-start-btn').textContent = 'Start';
+            remaining = 0; beep(520, 0.35);
+          }
         }
         updateTimerDisplay();
       }, 1000);
@@ -1477,12 +1682,14 @@
     document.getElementById('timer-reset-btn').onclick = () => {
       if (timerInterval && !window.confirm('Reset the active timer?')) return;
       clearInterval(timerInterval); timerInterval = null;
+      releaseWakeLock();
       document.getElementById('timer-start-btn').textContent = 'Start';
       curRound = 1; remaining = document.getElementById('timer-mode').value === 'tjt' ? 120 : 60;
       updateTimerDisplay();
     };
     document.getElementById('timer-mode').onchange = () => {
       clearInterval(timerInterval); timerInterval = null;
+      releaseWakeLock();
       document.getElementById('timer-start-btn').textContent = 'Start';
       curRound = 1; remaining = document.getElementById('timer-mode').value === 'tjt' ? 120 : 60;
       updateTimerDisplay();
@@ -1498,7 +1705,7 @@
       if (sess.key === 'S1' && !state.tjt.s1) state.tjt.s1 = reps;
       if (sess.key === 'S16' && !state.tjt.s16) state.tjt.s16 = reps;
       if (sess.key === 'S31' && !state.tjt.s31) state.tjt.s31 = reps;
-      saveState(); renderWorkout(); renderTjtSummary();
+      saveState(); renderWorkout(); renderTjtSummary(); updateStats();
       document.getElementById('timer-status').textContent = `Added to ${sess.key} log.`;
     };
 
@@ -1506,21 +1713,61 @@
     KEY_MOVES.forEach(m => {
       const div = document.createElement('div');
       div.className = 'ex-item';
-      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><button class="btn-3d" type="button">Demo</button>`;
+      div.innerHTML = `<div><div class="ex-title">${m.name}</div><div class="ex-meta">${m.cue}</div></div><div class="ex-actions"><button class="pill edit-km-btn" type="button" style="padding:5px 9px; min-height:32px; font-size:11px;">Edit</button><button class="btn-3d" type="button">Demo</button></div>`;
       div.onclick = () => {
         document.querySelectorAll('#exercise-list .ex-item').forEach(el => el.classList.remove('active'));
         switchTab('workout');
         selectExerciseVisual(m.name, m.cue, m.anim, m.id, true);
       };
+      div.querySelector('.edit-km-btn').onclick = (e) => {
+        e.stopPropagation();
+        promptEditVideo(m.id);
+      };
       kmList.appendChild(div);
     });
 
     function updateStats() {
-      const doneCount = Object.values(state.logs).filter(l => l?.done).length;
-      document.getElementById('completion-stats').textContent = `Completed sessions: ${doneCount} / 35`;
+      const entries = Object.values(state.logs);
+      const doneCount = entries.filter(l => l?.done).length;
+      const totalMins = entries.reduce((sum, l) => sum + (Number(l?.time) || 0), 0);
+      const rpes = entries.map(l => Number(l?.rpe)).filter(n => n > 0);
+      const avgRpe = rpes.length ? (rpes.reduce((a, b) => a + b, 0) / rpes.length).toFixed(1) : '--';
+
+      document.getElementById('completion-stats').textContent = `Completed sessions: ${doneCount} / 35 · Total logged time: ${totalMins} min`;
       document.getElementById('top-progress-text').textContent = `${doneCount} / 35`;
       document.getElementById('top-progress-fill').style.width = `${Math.round((doneCount / 35) * 100)}%`;
+      document.getElementById('dash-done').textContent = `${doneCount}/35`;
+      document.getElementById('dash-mins').textContent = totalMins;
+      document.getElementById('dash-rpe').textContent = avgRpe;
+
+      const s1 = Number(state.tjt.s1) || 0;
+      const s16 = Number(state.tjt.s16) || 0;
+      const s31 = Number(state.tjt.s31) || 0;
+      const maxVal = Math.max(s1, s16, s31, 60);
+      const barsEl = document.getElementById('tjt-bars');
+      barsEl.innerHTML = [
+        ['Session 1', s1],
+        ['Session 16', s16],
+        ['Session 31', s31]
+      ].map(([lbl, val]) => `
+        <div class="tjt-bar-row">
+          <span class="sub">${lbl}</span>
+          <div class="tjt-bar-track"><div class="tjt-bar-fill" style="width:${val ? Math.round((val / maxVal) * 100) : 0}%"></div></div>
+          <strong style="text-align:right;">${val || '--'}</strong>
+        </div>
+      `).join('');
+
+      const latest = s31 || s16;
+      const deltaEl = document.getElementById('tjt-delta-note');
+      if (s1 && latest) {
+        const diff = latest - s1;
+        const pct = Math.round((diff / s1) * 100);
+        deltaEl.textContent = `TJT Progression: ${diff >= 0 ? '+' : ''}${diff} reps (${diff >= 0 ? '+' : ''}${pct}%) vs Session 1 baseline.`;
+      } else {
+        deltaEl.textContent = 'Record Session 16 and Session 31 TJT Max assessments to track your 7-week conditioning gain.';
+      }
     }
+
     document.getElementById('export-json-btn').onclick = () => {
       const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), ...state };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1555,7 +1802,9 @@
           });
         }
         state = {
-          ...state, profile: incoming?.profile || state.profile,
+          ...state,
+          profile: incoming?.profile || state.profile,
+          customVideos: { ...state.customVideos, ...(incoming?.customVideos || {}) },
           tjt: { s1: incoming?.tjt?.s1 ?? state.tjt.s1, s16: incoming?.tjt?.s16 ?? state.tjt.s16, s31: incoming?.tjt?.s31 ?? state.tjt.s31 },
           logs: mergedLogs
         };
@@ -1563,7 +1812,7 @@
         document.getElementById('tjt-s1').value = state.tjt.s1 ?? '';
         document.getElementById('tjt-s16').value = state.tjt.s16 ?? '';
         document.getElementById('tjt-s31').value = state.tjt.s31 ?? '';
-        renderSessionSelect(); renderTjtSummary(); updateStats();
+        renderSessionSelect(true); renderTjtSummary(); updateStats();
         document.getElementById('backup-status').textContent = `Merged backup (${added} session entries updated).`;
       } catch {
         document.getElementById('backup-status').textContent = 'Invalid JSON file.';
@@ -1578,8 +1827,24 @@
     }
     document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
-    weekSelect.value = 1;
-    renderSessionSelect(); renderTjtSummary(); updateStats(); updateTimerDisplay();
+    // --- SMART AUTO-RESUME: JUMP TO FIRST UNCOMPLETED SESSION ---
+    let startWeek = 1, startIdx = 0;
+    outer: for (let w = 1; w <= 7; w++) {
+      const sessions = buildWeekSessions(w);
+      for (let i = 0; i < sessions.length; i++) {
+        if (!state.logs[sessions[i].key]?.done) {
+          startWeek = w; startIdx = i;
+          break outer;
+        }
+      }
+    }
+    weekSelect.value = startWeek;
+    renderSessionSelect(false);
+    sessionSelect.value = startIdx;
+    renderWorkout();
+    renderTjtSummary();
+    updateStats();
+    updateTimerDisplay();
     updateStageModeUI();
   </script>
 </body>
