@@ -1702,7 +1702,7 @@
       count: 0,
       peak: 0,
       zonesSec: [0, 0, 0, 0, 0], // Z1..Z5
-      blocks: {}, // idx -> { name, sum, count, peak }
+      blocksBySession: {}, // sessionKey -> { idx -> { name, sum, count, peak } }
       hrrActive: false,
       hrrStartBpm: 0,
       hrrEndMs: 0,
@@ -1746,13 +1746,32 @@
       }
     }
 
+    function getSessionHrmBlocks(sessKey, create = false) {
+      if (!sessKey) return {};
+      if (!hrm.blocksBySession[sessKey]) {
+        if (!create) return {};
+        hrm.blocksBySession[sessKey] = {};
+      }
+      return hrm.blocksBySession[sessKey];
+    }
+
+    function syncBlockHrFocusUI() {
+      document.querySelectorAll('.block-hr-focus').forEach(btn => {
+        const idx = Number(btn.dataset.hrIdx);
+        const isActive = hrm.activeBlockIdx === idx;
+        btn.classList.toggle('tracking', isActive);
+        btn.textContent = isActive ? '♥ Tracking' : 'Track HR';
+      });
+    }
+
     function resetHrmSessionData(notify = true) {
       hrm.sum = 0; hrm.count = 0; hrm.peak = 0;
       hrm.zonesSec = [0, 0, 0, 0, 0];
-      hrm.blocks = {};
+      hrm.blocksBySession = {};
       hrm.bestHrr = null;
       stopHrrCountdown(false);
       renderHrmUI();
+      renderWorkout();
       updateLogHrBox();
       if (notify) showToast('Session HR stats cleared');
     }
@@ -1810,22 +1829,25 @@
       const z = getHrZone(bpm);
       hrm.zonesSec[z.num - 1] += dtSec;
 
-      // Track per-block HR for active workout block
+      // Track per-block HR scoped to the active workout session
       const sess = getCurrentSessionObj();
-      if (sess && !sess.isRest && sess.items[hrm.activeBlockIdx]) {
+      if (sess && !sess.isRest) {
         syncActiveHrmBlock(sess);
-        const bIdx = hrm.activeBlockIdx;
-        const bName = sess.items[bIdx][0];
-        if (!hrm.blocks[bIdx]) hrm.blocks[bIdx] = { name: bName, sum: 0, count: 0, peak: 0 };
-        hrm.blocks[bIdx].name = bName;
-        hrm.blocks[bIdx].sum += bpm;
-        hrm.blocks[bIdx].count++;
-        if (bpm > hrm.blocks[bIdx].peak) hrm.blocks[bIdx].peak = bpm;
-        const pill = document.getElementById(`block-hr-pill-${bIdx}`);
-        if (pill) {
-          const bAvg = Math.round(hrm.blocks[bIdx].sum / hrm.blocks[bIdx].count);
-          pill.textContent = `♥ Avg ${bAvg} · Pk ${hrm.blocks[bIdx].peak}`;
-          pill.classList.remove('hidden');
+        if (sess.items[hrm.activeBlockIdx]) {
+          const bIdx = hrm.activeBlockIdx;
+          const bName = sess.items[bIdx][0];
+          const sBlocks = getSessionHrmBlocks(sess.key, true);
+          if (!sBlocks[bIdx]) sBlocks[bIdx] = { name: bName, sum: 0, count: 0, peak: 0 };
+          sBlocks[bIdx].name = bName;
+          sBlocks[bIdx].sum += bpm;
+          sBlocks[bIdx].count++;
+          if (bpm > sBlocks[bIdx].peak) sBlocks[bIdx].peak = bpm;
+          const pill = document.getElementById(`block-hr-pill-${bIdx}`);
+          if (pill) {
+            const bAvg = Math.round(sBlocks[bIdx].sum / sBlocks[bIdx].count);
+            pill.textContent = `♥ Avg ${bAvg} · Pk ${sBlocks[bIdx].peak}`;
+            pill.classList.remove('hidden');
+          }
         }
       }
 
@@ -1855,6 +1877,7 @@
           hrm.lastSampleMs = 0;
           stopHrrCountdown(false);
           renderHrmUI();
+          renderWorkout();
           showToast('HRM-200 disconnected');
         });
         hrmStatusText.textContent = `Connecting to ${device.name || 'HRM'}…`;
@@ -1877,6 +1900,7 @@
 
         haptic([15, 30, 15]);
         renderHrmUI();
+        renderWorkout();
         showToast(`Connected: ${device.name || 'Garmin HRM'} ✓`);
       } catch (err) {
         if (err?.name !== 'NotFoundError') {
@@ -1896,12 +1920,14 @@
       hrm.bpm = 0;
       stopHrrCountdown(false);
       renderHrmUI();
+      renderWorkout();
     }
 
-    function getHrmSnapshotForLog() {
+    function getHrmSnapshotForLog(sessKey) {
       if (!hrm.count) return null;
       const blockHr = {};
-      Object.entries(hrm.blocks).forEach(([k, v]) => {
+      const sBlocks = getSessionHrmBlocks(sessKey, false);
+      Object.entries(sBlocks).forEach(([k, v]) => {
         if (v.count > 0) blockHr[k] = { name: v.name, avg: Math.round(v.sum / v.count), peak: v.peak };
       });
       return {
@@ -1976,12 +2002,12 @@
           <strong style="text-align:right; font-variant-numeric:tabular-nums;">${fmtZoneTime(sec)}</strong>
         </div>`).join('');
 
-      // Per-block breakdown
+      // Per-block breakdown (scoped to current session)
       const sess = getCurrentSessionObj();
       const activeName = sess && sess.items[hrm.activeBlockIdx] ? sess.items[hrm.activeBlockIdx][0] : '--';
       document.getElementById('hrm-active-block-lbl').textContent = `Tracking: ${activeName}`;
       const bkEl = document.getElementById('hrm-block-breakdown');
-      const bkEntries = Object.values(hrm.blocks).filter(b => b.count > 0);
+      const bkEntries = sess ? Object.values(getSessionHrmBlocks(sess.key, false)).filter(b => b.count > 0) : [];
       if (!bkEntries.length) {
         bkEl.innerHTML = 'Connect your HRM-200 during a workout to log Avg &amp; Peak HR per exercise block.';
       } else {
@@ -2116,7 +2142,12 @@
       sheetPanel.style.transform = '';
       if (touchDeltaY > 90) closeDemoSheet();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeDemoSheet(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (sheetOpen) closeDemoSheet();
+        if (hrmSheet.classList.contains('open')) closeHrmSheet();
+      }
+    });
 
     function updateStageModeUI() {
       const isYt = visualMode === 'yt';
@@ -2819,6 +2850,7 @@
       const blockChecks = log.blocks || {};
       const blockRounds = log.rounds || {};
       const savedBlockHr = log.blockHr || {};
+      const liveBlockHr = getSessionHrmBlocks(sess.key, false);
       const list = document.getElementById('exercise-list');
       list.innerHTML = '';
 
@@ -2862,9 +2894,9 @@
               <ul class="ex-sublist">${formatSubRowsHtml(desc)}</ul>
               ${roundCounterHtml}
               <div class="block-hr-strip">
-                <span id="block-hr-pill-${i}" class="block-hr-pill ${(hrm.blocks[i]?.count || savedBlockHr[i]) ? '' : 'hidden'}">${
-                  hrm.blocks[i]?.count
-                    ? `♥ Avg ${Math.round(hrm.blocks[i].sum / hrm.blocks[i].count)} · Pk ${hrm.blocks[i].peak}`
+                <span id="block-hr-pill-${i}" class="block-hr-pill ${(liveBlockHr[i]?.count || savedBlockHr[i]) ? '' : 'hidden'}">${
+                  liveBlockHr[i]?.count
+                    ? `♥ Avg ${Math.round(liveBlockHr[i].sum / liveBlockHr[i].count)} · Pk ${liveBlockHr[i].peak}`
                     : (savedBlockHr[i] ? `♥ Avg ${savedBlockHr[i].avg} · Pk ${savedBlockHr[i].peak}` : '')
                 }</span>
                 ${hrm.connected ? `<button type="button" class="block-hr-focus ${hrm.activeBlockIdx === i ? 'tracking' : ''}" data-hr-idx="${i}">${hrm.activeBlockIdx === i ? '♥ Tracking' : 'Track HR'}</button>` : ''}
@@ -2895,6 +2927,8 @@
             if (blocks[i]) {
               hrm.manualBlockOverride = false;
               syncActiveHrmBlock(sess);
+              syncBlockHrFocusUI();
+              renderHrmUI();
               if (hrm.connected && (block === 'EMOM' || block === 'Blasters') && !hrm.hrrActive) {
                 showToast(`${block} done!`, 'Start 1m HRR', () => startOneMinHrr());
               }
@@ -2932,7 +2966,13 @@
               saveState();
               valEl.textContent = `${nextVal} / ${targetRds} rds`;
               updateStats();
-              if (nextVal === targetRds) checkAllBlocksDone(sess);
+              if (nextVal === targetRds) {
+                hrm.manualBlockOverride = false;
+                syncActiveHrmBlock(sess);
+                syncBlockHrFocusUI();
+                renderHrmUI();
+                checkAllBlocksDone(sess);
+              }
             };
             div.querySelector('.rc-btn.minus').onclick = () => updateRoundCount(-1);
             div.querySelector('.rc-btn.plus').onclick = () => updateRoundCount(1);
@@ -2976,7 +3016,7 @@
       const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
       const sess = buildWeekSessions(w)[idx];
       const existing = state.logs[sess.key] || {};
-      const hrSnap = getHrmSnapshotForLog();
+      const hrSnap = getHrmSnapshotForLog(sess.key);
       state.logs[sess.key] = {
         ...existing,
         ...(hrSnap || {}),
