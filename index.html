@@ -122,6 +122,66 @@
     }
     .recent-log-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .recent-log-notes { font-size: 12px; color: var(--text-2); line-height: 1.35; }
+    /* Heart Rate Monitor (Web Bluetooth HRM-200) */
+    .hrm-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; min-height: 30px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em;
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.36); color: #fca5a5;
+      font-variant-numeric: tabular-nums;
+    }
+    .hrm-btn.z1 { background: rgba(148, 163, 184, 0.18); border-color: #94a3b8; color: #e2e8f0; }
+    .hrm-btn.z2 { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #7dd3fc; }
+    .hrm-btn.z3 { background: rgba(16, 185, 129, 0.20); border-color: #10b981; color: #6ee7b7; }
+    .hrm-btn.z4 { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fcd34d; }
+    .hrm-btn.z5 { background: rgba(239, 68, 68, 0.26); border-color: #ef4444; color: #fecaca; }
+    .hrm-heart { display: inline-block; transition: transform 0.12s ease; }
+    .hrm-heart.pulse { transform: scale(1.28); }
+    .block-hr-strip {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .block-hr-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5;
+      font-variant-numeric: tabular-nums;
+    }
+    .block-hr-focus {
+      padding: 2px 8px; min-height: 24px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); color: var(--muted);
+    }
+    .block-hr-focus.tracking {
+      background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fecaca;
+    }
+    .timer-hr-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.36); color: #fca5a5;
+      font-variant-numeric: tabular-nums;
+    }
+    .hrm-big-readout {
+      display: flex; align-items: baseline; justify-content: center; gap: 10px;
+      margin: 10px 0 6px;
+    }
+    .hrm-bpm-num { font-size: 54px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .hrm-zone-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .zone-bars { display: grid; gap: 6px; margin-top: 10px; }
+    .zone-row { display: grid; grid-template-columns: 74px 1fr 44px; gap: 8px; align-items: center; font-size: 11.5px; }
+    .zone-track { height: 8px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+    .zone-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .z1-fill { background: #94a3b8; }
+    .z2-fill { background: #38bdf8; }
+    .z3-fill { background: #10b981; }
+    .z4-fill { background: #f59e0b; }
+    .z5-fill { background: #ef4444; }
+    .hrm-log-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+      font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px;
@@ -625,9 +685,15 @@
           <div class="sub" id="app-sub">7-Week Plan · Snowboard Coach &amp; Log</div>
         </div>
       </div>
-      <div class="seg-toggle" role="group" aria-label="Session duration">
-        <button id="dur-full" class="active" data-duration="full" type="button">Full</button>
-        <button id="dur-30m" data-duration="30m" type="button">30m</button>
+      <div class="row" style="gap:6px; flex-wrap:nowrap;">
+        <button id="hrm-header-btn" class="hrm-btn" type="button" aria-label="Heart rate monitor">
+          <span class="hrm-heart" id="hrm-heart-icon">♥</span>
+          <span id="hrm-header-text">HRM</span>
+        </button>
+        <div class="seg-toggle" role="group" aria-label="Session duration">
+          <button id="dur-full" class="active" data-duration="full" type="button">Full</button>
+          <button id="dur-30m" data-duration="30m" type="button">30m</button>
+        </div>
       </div>
     </div>
     <div class="header-controls">
@@ -706,6 +772,10 @@
               <button type="button" class="ready-btn" data-ready="Tweaky">Tweaky</button>
             </div>
           </div>
+          <div class="hrm-log-box" id="log-hr-summary">
+            <span class="sub">Heart Rate: Not recorded yet</span>
+            <button type="button" class="pill" id="log-open-hrm-btn" style="min-height:28px; padding:4px 10px; font-size:11px;">Open HRM</button>
+          </div>
           <label style="margin-top:10px;">Loads / TJT Reps <input type="text" id="log-loads" placeholder="60#, 25# DBs, 14/min" /></label>
           <label style="margin-top:10px;">Notes / Mobility <textarea id="log-notes" rows="2" placeholder="Legs, walk/mobility, scaling..."></textarea></label>
           <div class="row" style="margin-top:12px; justify-content:space-between;">
@@ -753,6 +823,9 @@
           </div>
         </div>
 
+        <div style="text-align:center; margin-bottom:12px;">
+          <button type="button" id="timer-hr-pill" class="timer-hr-pill hidden">♥ -- bpm · --</button>
+        </div>
         <div class="row" style="justify-content:center; gap:10px;">
           <button class="primary" id="timer-start-btn" style="padding:10px 30px;">Start</button>
           <button id="timer-reset-btn" style="padding:10px 20px;">Reset</button>
@@ -932,6 +1005,69 @@
           <button id="edit-video-cancel" type="button" style="min-height:36px; font-size:12px;">Cancel</button>
           <button id="edit-video-save" class="primary" type="button" style="min-height:36px; font-size:12px;">Save</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heart Rate Monitor (Garmin HRM-200) Bottom Sheet -->
+  <div id="hrm-sheet" class="sheet-backdrop" aria-hidden="true">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="hrm-sheet-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="ex-title" id="hrm-sheet-title" style="font-size:16px;">Garmin HRM-200 Live Monitor</div>
+          <div class="sub" id="hrm-status-text">Disconnected · Double-press HRM-200 button for Open Mode (3 flashes)</div>
+        </div>
+        <button id="hrm-close-btn" class="sheet-close" type="button" aria-label="Close heart rate monitor">✕</button>
+      </div>
+
+      <div class="hrm-big-readout">
+        <span class="hrm-bpm-num" id="hrm-bpm-big">--</span>
+        <span class="sub" style="font-size:14px; font-weight:700;">BPM</span>
+        <span class="hrm-zone-badge" id="hrm-zone-big">No Signal</span>
+      </div>
+      <div class="sub" id="hrm-meta-line" style="text-align:center; margin-bottom:12px;">
+        % Max HR: -- · Battery: --
+      </div>
+
+      <div class="row" style="justify-content:center; gap:8px; margin-bottom:14px;">
+        <button id="hrm-connect-btn" class="primary" type="button" style="padding:10px 20px;">Connect HRM-200</button>
+        <button id="hrm-hrr-btn" class="pill" type="button" style="min-height:40px;" disabled>Start 1-Min HRR</button>
+        <button id="hrm-reset-stats-btn" class="pill" type="button" style="min-height:40px;">Reset Session HR</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat-tile">
+          <div class="stat-val" id="hrm-stat-avg">--</div>
+          <div class="stat-lbl">Avg BPM</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="hrm-stat-peak">--</div>
+          <div class="stat-lbl">Peak BPM</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="hrm-stat-hrr">--</div>
+          <div class="stat-lbl">1m HRR</div>
+        </div>
+      </div>
+
+      <div class="coach-box" style="margin-top:12px;">
+        <div class="coach-box-head">
+          <span>Time in Heart Rate Zones</span>
+          <label style="display:inline-flex; align-items:center; gap:6px; text-transform:none; letter-spacing:0; font-size:11px;">
+            Max HR
+            <input type="number" id="hrm-max-hr-input" min="130" max="225" value="181" style="width:68px; padding:4px 7px; min-height:28px; font-size:12px;" />
+          </label>
+        </div>
+        <div class="zone-bars" id="hrm-zone-bars"></div>
+      </div>
+
+      <div class="coach-box" style="margin-top:10px;">
+        <div class="coach-box-head">
+          <span>Current Session Per-Block HR</span>
+          <span class="sub" id="hrm-active-block-lbl">Active: --</span>
+        </div>
+        <div id="hrm-block-breakdown" class="sub">Connect your HRM-200 during a workout to log Avg &amp; Peak HR per exercise block.</div>
       </div>
     </div>
   </div>
@@ -1286,11 +1422,11 @@
     ];
 
     const STORAGE_KEY = 'dryland_ski_prep_v2';
-    const defaultState = { schemaVersion: 2, sport: 'snowboard', duration: 'full', profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
+    const defaultState = { schemaVersion: 2, sport: 'snowboard', duration: 'full', profile: 'men', maxHr: 181, visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
     let state = loadState();
 
     function cloneDefaultState() {
-      return { schemaVersion: 2, sport: 'snowboard', duration: 'full', profile: 'men', visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
+      return { schemaVersion: 2, sport: 'snowboard', duration: 'full', profile: 'men', maxHr: 181, visualMode: 'yt', animPaused: false, showGuides: true, tjt: { s1: 50, s16: '', s31: '' }, customVideos: {}, logs: {} };
     }
     function loadState() {
       try {
@@ -1300,6 +1436,7 @@
           ...cloneDefaultState(), ...raw,
           sport: raw.sport === 'ski' ? 'ski' : 'snowboard',
           duration: raw.duration === '30m' ? '30m' : 'full',
+          maxHr: Number(raw.maxHr) >= 130 && Number(raw.maxHr) <= 225 ? Number(raw.maxHr) : 181,
           visualMode: raw.visualMode === '3d' ? '3d' : 'yt',
           animPaused: Boolean(raw.animPaused),
           showGuides: raw.showGuides !== false,
@@ -1526,6 +1663,355 @@
         }
       ];
     }
+
+    // --- GARMIN HRM-200 WEB BLUETOOTH ENGINE ---
+    const hrmSheet = document.getElementById('hrm-sheet');
+    const hrmHeaderBtn = document.getElementById('hrm-header-btn');
+    const hrmHeaderText = document.getElementById('hrm-header-text');
+    const hrmHeartIcon = document.getElementById('hrm-heart-icon');
+    const hrmStatusText = document.getElementById('hrm-status-text');
+    const hrmBpmBig = document.getElementById('hrm-bpm-big');
+    const hrmZoneBig = document.getElementById('hrm-zone-big');
+    const hrmMetaLine = document.getElementById('hrm-meta-line');
+    const hrmConnectBtn = document.getElementById('hrm-connect-btn');
+    const hrmHrrBtn = document.getElementById('hrm-hrr-btn');
+    const hrmMaxInput = document.getElementById('hrm-max-hr-input');
+    const timerHrPill = document.getElementById('timer-hr-pill');
+
+    hrmMaxInput.value = state.maxHr || 181;
+    hrmMaxInput.oninput = () => {
+      const v = Number(hrmMaxInput.value);
+      if (v >= 130 && v <= 225) {
+        state.maxHr = v;
+        saveState();
+        renderHrmUI();
+      }
+    };
+
+    const hrm = {
+      device: null,
+      char: null,
+      connected: false,
+      battery: null,
+      bpm: 0,
+      lastSampleMs: 0,
+      sessionKey: null,
+      activeBlockIdx: 0,
+      manualBlockOverride: false,
+      sum: 0,
+      count: 0,
+      peak: 0,
+      zonesSec: [0, 0, 0, 0, 0], // Z1..Z5
+      blocks: {}, // idx -> { name, sum, count, peak }
+      hrrActive: false,
+      hrrStartBpm: 0,
+      hrrEndMs: 0,
+      hrrTimer: null,
+      bestHrr: null
+    };
+
+    function getHrZone(bpm) {
+      const maxHr = Number(state.maxHr) || 181;
+      const pct = bpm / maxHr;
+      if (pct < 0.60) return { num: 1, name: 'Z1 Recovery', cls: 'z1', pct: Math.round(pct * 100) };
+      if (pct < 0.70) return { num: 2, name: 'Z2 Aerobic', cls: 'z2', pct: Math.round(pct * 100) };
+      if (pct < 0.80) return { num: 3, name: 'Z3 Tempo', cls: 'z3', pct: Math.round(pct * 100) };
+      if (pct < 0.90) return { num: 4, name: 'Z4 Threshold', cls: 'z4', pct: Math.round(pct * 100) };
+      return { num: 5, name: 'Z5 Max', cls: 'z5', pct: Math.round(pct * 100) };
+    }
+
+    function fmtZoneTime(sec) {
+      const s = Math.round(sec);
+      const m = Math.floor(s / 60);
+      const rem = String(s % 60).padStart(2, '0');
+      return `${m}:${rem}`;
+    }
+
+    function getCurrentSessionObj() {
+      const w = Number(weekSelect?.value) || 1;
+      const idx = Number(sessionSelect?.value) || 0;
+      return buildWeekSessions(w)[idx];
+    }
+
+    function syncActiveHrmBlock(sess) {
+      if (!sess || sess.isRest) return;
+      if (hrm.sessionKey !== sess.key) {
+        hrm.sessionKey = sess.key;
+        hrm.manualBlockOverride = false;
+      }
+      if (!hrm.manualBlockOverride) {
+        const blocksDone = state.logs[sess.key]?.blocks || {};
+        const firstUnchecked = sess.items.findIndex((_, i) => !blocksDone[i]);
+        hrm.activeBlockIdx = firstUnchecked >= 0 ? firstUnchecked : Math.max(0, sess.items.length - 1);
+      }
+    }
+
+    function resetHrmSessionData(notify = true) {
+      hrm.sum = 0; hrm.count = 0; hrm.peak = 0;
+      hrm.zonesSec = [0, 0, 0, 0, 0];
+      hrm.blocks = {};
+      hrm.bestHrr = null;
+      stopHrrCountdown(false);
+      renderHrmUI();
+      updateLogHrBox();
+      if (notify) showToast('Session HR stats cleared');
+    }
+
+    function stopHrrCountdown(showMsg = false) {
+      if (hrm.hrrTimer) { clearInterval(hrm.hrrTimer); hrm.hrrTimer = null; }
+      hrm.hrrActive = false;
+      hrmHrrBtn.textContent = 'Start 1-Min HRR';
+      if (showMsg) showToast('HRR cancelled');
+    }
+
+    function startOneMinHrr() {
+      if (!hrm.connected || !hrm.bpm) { showToast('Connect HRM-200 first'); return; }
+      if (hrm.hrrActive) { stopHrrCountdown(true); return; }
+      hrm.hrrActive = true;
+      hrm.hrrStartBpm = hrm.bpm;
+      hrm.hrrEndMs = Date.now() + 60000;
+      haptic(18);
+      showToast(`1-Min HRR started from ${hrm.hrrStartBpm} bpm`);
+      hrm.hrrTimer = setInterval(() => {
+        const left = Math.ceil((hrm.hrrEndMs - Date.now()) / 1000);
+        if (left > 0) {
+          hrmHrrBtn.textContent = `HRR · ${left}s`;
+        } else {
+          clearInterval(hrm.hrrTimer); hrm.hrrTimer = null;
+          hrm.hrrActive = false;
+          hrmHrrBtn.textContent = 'Start 1-Min HRR';
+          const drop = Math.max(0, hrm.hrrStartBpm - hrm.bpm);
+          if (hrm.bestHrr === null || drop > hrm.bestHrr) hrm.bestHrr = drop;
+          beep(880, 0.16); haptic([20, 40, 20]);
+          renderHrmUI();
+          updateLogHrBox();
+          showToast(`1-Min HRR: -${drop} bpm (${hrm.hrrStartBpm} → ${hrm.bpm})`);
+        }
+      }, 500);
+    }
+
+    function parseHeartRateValue(dataView) {
+      const flags = dataView.getUint8(0);
+      const is16Bit = (flags & 0x01) !== 0;
+      return is16Bit ? dataView.getUint16(1, true) : dataView.getUint8(1);
+    }
+
+    function onHrMeasurement(event) {
+      const bpm = parseHeartRateValue(event.target.value);
+      if (!bpm || bpm < 30 || bpm > 240) return;
+      const now = Date.now();
+      const dtSec = hrm.lastSampleMs ? Math.min(5, Math.max(0.2, (now - hrm.lastSampleMs) / 1000)) : 1;
+      hrm.lastSampleMs = now;
+      hrm.bpm = bpm;
+      hrm.sum += bpm;
+      hrm.count++;
+      if (bpm > hrm.peak) hrm.peak = bpm;
+
+      const z = getHrZone(bpm);
+      hrm.zonesSec[z.num - 1] += dtSec;
+
+      // Track per-block HR for active workout block
+      const sess = getCurrentSessionObj();
+      if (sess && !sess.isRest && sess.items[hrm.activeBlockIdx]) {
+        syncActiveHrmBlock(sess);
+        const bIdx = hrm.activeBlockIdx;
+        const bName = sess.items[bIdx][0];
+        if (!hrm.blocks[bIdx]) hrm.blocks[bIdx] = { name: bName, sum: 0, count: 0, peak: 0 };
+        hrm.blocks[bIdx].name = bName;
+        hrm.blocks[bIdx].sum += bpm;
+        hrm.blocks[bIdx].count++;
+        if (bpm > hrm.blocks[bIdx].peak) hrm.blocks[bIdx].peak = bpm;
+        const pill = document.getElementById(`block-hr-pill-${bIdx}`);
+        if (pill) {
+          const bAvg = Math.round(hrm.blocks[bIdx].sum / hrm.blocks[bIdx].count);
+          pill.textContent = `♥ Avg ${bAvg} · Pk ${hrm.blocks[bIdx].peak}`;
+          pill.classList.remove('hidden');
+        }
+      }
+
+      // Heart beat pulse
+      hrmHeartIcon.classList.add('pulse');
+      setTimeout(() => hrmHeartIcon.classList.remove('pulse'), 140);
+      renderHrmUI();
+      updateLogHrBox();
+    }
+
+    async function connectHrm() {
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth needs Chrome on Android/Desktop (or Bluefy on iOS)');
+        hrmStatusText.textContent = 'Web Bluetooth not supported in this browser. Use Chrome (Android/Desktop) or Bluefy (iOS).';
+        return;
+      }
+      try {
+        hrmStatusText.textContent = 'Scanning for HRM-200… (ensure Open Mode: 3 LED flashes)';
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: ['heart_rate'] }],
+          optionalServices: ['battery_service']
+        });
+        hrm.device = device;
+        device.addEventListener('gattserverdisconnected', () => {
+          hrm.connected = false;
+          hrm.bpm = 0;
+          hrm.lastSampleMs = 0;
+          stopHrrCountdown(false);
+          renderHrmUI();
+          showToast('HRM-200 disconnected');
+        });
+        hrmStatusText.textContent = `Connecting to ${device.name || 'HRM'}…`;
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService('heart_rate');
+        const char = await service.getCharacteristic('heart_rate_measurement');
+        hrm.char = char;
+        await char.startNotifications();
+        char.addEventListener('characteristicvaluechanged', onHrMeasurement);
+        hrm.connected = true;
+        hrm.lastSampleMs = Date.now();
+
+        // Optional battery read
+        try {
+          const battSvc = await server.getPrimaryService('battery_service');
+          const battChar = await battSvc.getCharacteristic('battery_level');
+          const battVal = await battChar.readValue();
+          hrm.battery = battVal.getUint8(0);
+        } catch { hrm.battery = null; }
+
+        haptic([15, 30, 15]);
+        renderHrmUI();
+        showToast(`Connected: ${device.name || 'Garmin HRM'} ✓`);
+      } catch (err) {
+        if (err?.name !== 'NotFoundError') {
+          hrmStatusText.textContent = 'Connection failed. Double-press HRM-200 button for Open Mode (3 flashes) and retry.';
+          showToast('Could not connect to HRM');
+        } else {
+          renderHrmUI();
+        }
+      }
+    }
+
+    function disconnectHrm() {
+      if (hrm.device?.gatt?.connected) {
+        hrm.device.gatt.disconnect();
+      }
+      hrm.connected = false;
+      hrm.bpm = 0;
+      stopHrrCountdown(false);
+      renderHrmUI();
+    }
+
+    function getHrmSnapshotForLog() {
+      if (!hrm.count) return null;
+      const blockHr = {};
+      Object.entries(hrm.blocks).forEach(([k, v]) => {
+        if (v.count > 0) blockHr[k] = { name: v.name, avg: Math.round(v.sum / v.count), peak: v.peak };
+      });
+      return {
+        hrAvg: Math.round(hrm.sum / hrm.count),
+        hrPeak: hrm.peak,
+        hrHrr: hrm.bestHrr,
+        hrZones: hrm.zonesSec.map(s => Math.round(s)),
+        blockHr
+      };
+    }
+
+    function updateLogHrBox() {
+      const box = document.getElementById('log-hr-summary');
+      if (!box) return;
+      const sess = getCurrentSessionObj();
+      const saved = sess ? state.logs[sess.key] : null;
+      const avg = hrm.count ? Math.round(hrm.sum / hrm.count) : (saved?.hrAvg || null);
+      const peak = hrm.peak || saved?.hrPeak || null;
+      const hrr = hrm.bestHrr !== null ? hrm.bestHrr : (saved?.hrHrr ?? null);
+      const textEl = box.querySelector('span');
+      if (avg || peak) {
+        const parts = [`Avg ${avg ?? '--'}`, `Peak ${peak ?? '--'}`];
+        if (hrr !== null && hrr !== undefined) parts.push(`1m HRR -${hrr}`);
+        textEl.innerHTML = `<strong style="color:#fca5a5;">♥ ${parts.join(' · ')} bpm</strong>`;
+      } else {
+        textEl.textContent = 'Heart Rate: Not recorded yet';
+      }
+    }
+
+    function renderHrmUI() {
+      const z = hrm.bpm ? getHrZone(hrm.bpm) : null;
+      hrmHeaderBtn.className = 'hrm-btn' + (z ? ` ${z.cls}` : '');
+      if (hrm.connected && hrm.bpm) {
+        hrmHeaderText.textContent = `${hrm.bpm} · Z${z.num}`;
+        hrmBpmBig.textContent = hrm.bpm;
+        hrmZoneBig.textContent = z.name;
+        hrmStatusText.textContent = `Connected: ${hrm.device?.name || 'Garmin HRM-200'}`;
+        hrmMetaLine.textContent = `${z.pct}% Max HR (${state.maxHr} bpm)${hrm.battery !== null ? ` · Battery ${hrm.battery}%` : ''}`;
+        timerHrPill.textContent = `♥ ${hrm.bpm} bpm · ${z.name}`;
+        timerHrPill.classList.remove('hidden');
+      } else if (hrm.connected) {
+        hrmHeaderText.textContent = 'Wait…';
+        hrmBpmBig.textContent = '--';
+        hrmZoneBig.textContent = 'Waiting';
+        hrmStatusText.textContent = `Connected to ${hrm.device?.name || 'HRM'} · Wet strap contacts for signal`;
+        timerHrPill.classList.add('hidden');
+      } else {
+        hrmHeaderText.textContent = 'HRM';
+        hrmBpmBig.textContent = '--';
+        hrmZoneBig.textContent = 'Offline';
+        hrmStatusText.textContent = 'Disconnected · Double-press HRM-200 button for Open Mode (3 flashes)';
+        hrmMetaLine.textContent = `Max HR: ${state.maxHr} bpm · Battery: --`;
+        timerHrPill.classList.add('hidden');
+      }
+
+      hrmConnectBtn.textContent = hrm.connected ? 'Disconnect' : 'Connect HRM-200';
+      hrmConnectBtn.className = hrm.connected ? 'danger' : 'primary';
+      hrmHrrBtn.disabled = !hrm.connected || !hrm.bpm;
+
+      const avg = hrm.count ? Math.round(hrm.sum / hrm.count) : '--';
+      document.getElementById('hrm-stat-avg').textContent = avg;
+      document.getElementById('hrm-stat-peak').textContent = hrm.peak || '--';
+      document.getElementById('hrm-stat-hrr').textContent = hrm.bestHrr !== null ? `-${hrm.bestHrr}` : '--';
+
+      // Zone bars
+      const totalZ = Math.max(1, hrm.zonesSec.reduce((a, b) => a + b, 0));
+      const zLabels = ['Z1 <60%', 'Z2 60–70%', 'Z3 70–80%', 'Z4 80–90%', 'Z5 90%+'];
+      document.getElementById('hrm-zone-bars').innerHTML = hrm.zonesSec.map((sec, i) => `
+        <div class="zone-row">
+          <span class="sub">${zLabels[i]}</span>
+          <div class="zone-track"><div class="zone-fill z${i + 1}-fill" style="width:${hrm.count ? Math.round((sec / totalZ) * 100) : 0}%"></div></div>
+          <strong style="text-align:right; font-variant-numeric:tabular-nums;">${fmtZoneTime(sec)}</strong>
+        </div>`).join('');
+
+      // Per-block breakdown
+      const sess = getCurrentSessionObj();
+      const activeName = sess && sess.items[hrm.activeBlockIdx] ? sess.items[hrm.activeBlockIdx][0] : '--';
+      document.getElementById('hrm-active-block-lbl').textContent = `Tracking: ${activeName}`;
+      const bkEl = document.getElementById('hrm-block-breakdown');
+      const bkEntries = Object.values(hrm.blocks).filter(b => b.count > 0);
+      if (!bkEntries.length) {
+        bkEl.innerHTML = 'Connect your HRM-200 during a workout to log Avg &amp; Peak HR per exercise block.';
+      } else {
+        bkEl.innerHTML = bkEntries.map(b =>
+          `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(148,163,184,0.1);">
+            <span style="color:var(--text); font-weight:600;">${b.name}</span>
+            <span style="color:#fca5a5; font-variant-numeric:tabular-nums;">Avg ${Math.round(b.sum / b.count)} · Pk ${b.peak}</span>
+          </div>`
+        ).join('');
+      }
+    }
+
+    function openHrmSheet() {
+      haptic(10);
+      renderHrmUI();
+      hrmSheet.classList.add('open');
+      hrmSheet.setAttribute('aria-hidden', 'false');
+    }
+    function closeHrmSheet() {
+      hrmSheet.classList.remove('open');
+      hrmSheet.setAttribute('aria-hidden', 'true');
+    }
+    hrmHeaderBtn.onclick = openHrmSheet;
+    timerHrPill.onclick = openHrmSheet;
+    document.getElementById('log-open-hrm-btn').onclick = openHrmSheet;
+    document.getElementById('hrm-close-btn').onclick = closeHrmSheet;
+    hrmSheet.onclick = (e) => { if (e.target === hrmSheet) closeHrmSheet(); };
+    hrmConnectBtn.onclick = () => (hrm.connected ? disconnectHrm() : connectHrm());
+    hrmHrrBtn.onclick = startOneMinHrr;
+    document.getElementById('hrm-reset-stats-btn').onclick = () => resetHrmSessionData(true);
 
     // --- AUTO-ELAPSED SESSION STOPWATCH ---
     let sessionStartMs = null, sessionClockSessionKey = null, elapsedTicker = null;
@@ -2328,9 +2814,11 @@
         eqStrip.classList.add('hidden');
       }
 
+      syncActiveHrmBlock(sess);
       const log = state.logs[sess.key] || {};
       const blockChecks = log.blocks || {};
       const blockRounds = log.rounds || {};
+      const savedBlockHr = log.blockHr || {};
       const list = document.getElementById('exercise-list');
       list.innerHTML = '';
 
@@ -2373,6 +2861,14 @@
               </div>
               <ul class="ex-sublist">${formatSubRowsHtml(desc)}</ul>
               ${roundCounterHtml}
+              <div class="block-hr-strip">
+                <span id="block-hr-pill-${i}" class="block-hr-pill ${(hrm.blocks[i]?.count || savedBlockHr[i]) ? '' : 'hidden'}">${
+                  hrm.blocks[i]?.count
+                    ? `♥ Avg ${Math.round(hrm.blocks[i].sum / hrm.blocks[i].count)} · Pk ${hrm.blocks[i].peak}`
+                    : (savedBlockHr[i] ? `♥ Avg ${savedBlockHr[i].avg} · Pk ${savedBlockHr[i].peak}` : '')
+                }</span>
+                ${hrm.connected ? `<button type="button" class="block-hr-focus ${hrm.activeBlockIdx === i ? 'tracking' : ''}" data-hr-idx="${i}">${hrm.activeBlockIdx === i ? '♥ Tracking' : 'Track HR'}</button>` : ''}
+              </div>
             </div>`;
 
           // Inline per-move demo buttons
@@ -2396,8 +2892,25 @@
             div.classList.toggle('checked', blocks[i]);
             div.querySelector('.block-check').textContent = blocks[i] ? '✓' : '';
             updateStats();
-            if (blocks[i]) checkAllBlocksDone(sess);
+            if (blocks[i]) {
+              hrm.manualBlockOverride = false;
+              syncActiveHrmBlock(sess);
+              if (hrm.connected && (block === 'EMOM' || block === 'Blasters') && !hrm.hrrActive) {
+                showToast(`${block} done!`, 'Start 1m HRR', () => startOneMinHrr());
+              }
+              checkAllBlocksDone(sess);
+            }
           };
+          const hrFocusBtn = div.querySelector('.block-hr-focus');
+          if (hrFocusBtn) {
+            hrFocusBtn.onclick = () => {
+              haptic(10);
+              hrm.activeBlockIdx = i;
+              hrm.manualBlockOverride = true;
+              renderWorkout();
+              showToast(`Tracking HR on ${block}`);
+            };
+          }
 
           // In-block round counter
           if (targetRds > 0) {
@@ -2444,6 +2957,7 @@
       document.getElementById('log-notes').value = log.notes || '';
       document.getElementById('log-done').checked = Boolean(log.done);
       updateLogAccordionSummary(log);
+      updateLogHrBox();
     }
 
     document.getElementById('quick-fill-btn').onclick = () => {
@@ -2462,8 +2976,10 @@
       const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
       const sess = buildWeekSessions(w)[idx];
       const existing = state.logs[sess.key] || {};
+      const hrSnap = getHrmSnapshotForLog();
       state.logs[sess.key] = {
         ...existing,
+        ...(hrSnap || {}),
         sport: state.sport,
         duration: state.duration,
         date: document.getElementById('log-date').value,
@@ -2475,8 +2991,9 @@
         done: document.getElementById('log-done').checked
       };
       saveState();
-      // Reset elapsed stopwatch after saving so next session starts fresh
+      // Reset elapsed stopwatch & live HRM accumulators after saving so next session starts fresh
       sessionStartMs = null; sessionClockSessionKey = null;
+      if (hrm.count > 0) resetHrmSessionData(false);
       const elBadge = document.getElementById('elapsed-pill');
       if (elBadge) elBadge.classList.add('hidden');
       renderSessionSelect(true); updateStats();
@@ -2634,7 +3151,11 @@
             document.getElementById('timer-start-btn').textContent = 'Start';
             remaining = 0; beep(520, 0.35); haptic([40, 60, 40]);
             updateTimerDisplay(true);
-            showToast(mode === 'rest30' ? 'Rest over — GO! ✓' : 'Timer complete ✓');
+            if (mode !== 'rest30' && hrm.connected && !hrm.hrrActive) {
+              showToast('Timer complete ✓', 'Start 1m HRR', () => startOneMinHrr());
+            } else {
+              showToast(mode === 'rest30' ? 'Rest over — GO! ✓' : 'Timer complete ✓');
+            }
             return;
           }
         }
@@ -2853,13 +3374,14 @@
           const rpeTag = l.rpe ? `<span class="chip chip-rep">RPE ${l.rpe}</span>` : '';
           const readyCls = l.readiness ? l.readiness.toLowerCase() : '';
           const readyTag = l.readiness ? `<span class="r-pill ${readyCls}" style="padding:1px 7px; font-size:10.5px;">${l.readiness}</span>` : '';
+          const hrTag = l.hrAvg ? `<span class="block-hr-pill">♥ ${l.hrAvg}/${l.hrPeak}${l.hrHrr != null ? ` · -${l.hrHrr}` : ''}</span>` : '';
           const noteLine = [l.loads, l.notes].filter(Boolean).join(' · ');
           div.innerHTML = `
             <div class="recent-log-top">
               <span>${key} · Wk ${w} Day ${idx + 1}${l.done ? ' ✓' : ''}</span>
               <span class="sub">${l.date || ''}${l.time ? ` · ${l.time}m` : ''}</span>
             </div>
-            <div class="recent-log-meta">${modeTag}${rpeTag}${readyTag}</div>
+            <div class="recent-log-meta">${modeTag}${rpeTag}${readyTag}${hrTag}</div>
             ${noteLine ? `<div class="recent-log-notes">${noteLine}</div>` : ''}`;
           div.onclick = () => { haptic(10); jumpToSession(w, idx); };
           recentEl.appendChild(div);
@@ -2876,9 +3398,9 @@
       showToast('Exported JSON backup ✓');
     };
     document.getElementById('export-csv-btn').onclick = () => {
-      const rows = [['Session', 'Done', 'Sport', 'Mode', 'Date', 'Minutes', 'RPE', 'Readiness', 'Loads/TJT', 'Notes']];
+      const rows = [['Session', 'Done', 'Sport', 'Mode', 'Date', 'Minutes', 'RPE', 'Readiness', 'Avg HR', 'Peak HR', '1m HRR', 'Loads/TJT', 'Notes']];
       Object.entries(state.logs).forEach(([k, l]) => {
-        rows.push([k, l?.done ? 'yes' : 'no', l?.sport || '', l?.duration || '', l?.date || '', l?.time || '', l?.rpe || '', l?.readiness || '', l?.loads || '', l?.notes || '']);
+        rows.push([k, l?.done ? 'yes' : 'no', l?.sport || '', l?.duration || '', l?.date || '', l?.time || '', l?.rpe || '', l?.readiness || '', l?.hrAvg || '', l?.hrPeak || '', l?.hrHrr ?? '', l?.loads || '', l?.notes || '']);
       });
       const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2904,6 +3426,7 @@
           ...state,
           sport: incoming?.sport || state.sport,
           duration: incoming?.duration || state.duration,
+          maxHr: incoming?.maxHr || state.maxHr,
           profile: incoming?.profile || state.profile,
           customVideos: { ...state.customVideos, ...(incoming?.customVideos || {}) },
           tjt: { s1: incoming?.tjt?.s1 ?? state.tjt.s1, s16: incoming?.tjt?.s16 ?? state.tjt.s16, s31: incoming?.tjt?.s31 ?? state.tjt.s31 },
@@ -2947,6 +3470,7 @@
     renderTjtSummary();
     updateStats();
     updateTimerDisplay();
+    renderHrmUI();
   </script>
 </body>
 </html>
