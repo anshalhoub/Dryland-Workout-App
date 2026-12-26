@@ -182,6 +182,23 @@
       background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
       font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
+    .hr-hist-card {
+      border-color: rgba(239, 68, 68, 0.28);
+      background: linear-gradient(160deg, rgba(239, 68, 68, 0.06), rgba(17, 24, 39, 0.92));
+    }
+    .hr-hist-blocks {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+      display: grid; gap: 4px; font-size: 12px;
+    }
+    .hr-hist-block-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 4px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+    .hr-hist-block-row:last-child { border-bottom: none; }
+    .heat-cell { position: relative; }
+    .heat-hr-dot {
+      position: absolute; top: 3px; right: 4px; font-size: 8px; color: #f87171; line-height: 1;
+    }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px;
@@ -736,6 +753,33 @@
         <div id="exercise-list"></div>
       </div>
 
+      <!-- Historical Heart Rate Summary for Selected Session -->
+      <div class="card hr-hist-card hidden" id="session-hr-card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <h2 class="section-title" style="color:#fecaca;">♥ Session Heart Rate History</h2>
+            <div class="sub" id="session-hr-meta">Saved heart rate telemetry</div>
+          </div>
+          <span class="block-hr-pill" id="session-hr-badge">Saved</span>
+        </div>
+        <div class="grid-3">
+          <div class="stat-tile">
+            <div class="stat-val" id="hist-hr-avg">--</div>
+            <div class="stat-lbl">Avg BPM</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="hist-hr-peak">--</div>
+            <div class="stat-lbl">Peak BPM</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="hist-hr-hrr">--</div>
+            <div class="stat-lbl">1m HRR</div>
+          </div>
+        </div>
+        <div class="zone-bars" id="hist-hr-zones" style="margin-top:12px;"></div>
+        <div class="hr-hist-blocks" id="hist-hr-blocks"></div>
+      </div>
+
       <!-- Collapsible Session Log -->
       <div class="card" id="log-card">
         <button id="log-accordion-btn" class="log-accordion-btn" type="button" aria-expanded="false">
@@ -857,7 +901,7 @@
           </div>
         </div>
         <div class="moves-toolbar">
-          <input type="search" id="moves-search" placeholder="Search 30 moves (e.g., calf, blaster, plank)…" aria-label="Search key moves" />
+          <input type="search" id="moves-search" placeholder="Search 31 moves (e.g., calf, blaster, plank)…" aria-label="Search key moves" />
           <div class="seg-toggle" role="group" aria-label="Filter key moves">
             <button type="button" class="km-filter active" data-filter="all">All</button>
             <button type="button" class="km-filter" data-filter="board">Board</button>
@@ -1349,6 +1393,17 @@
         ],
         mistake: 'Common mistake: Letting the working heel lift off the floor or rounding the lower back.',
         scale: 'Scaling: Hold a doorframe, bench, or counterweight in front of you during Cossack squats.'
+      },
+      instep: {
+        label: 'Instep Stretch',
+        phases: ['1. Long Lunge', '2. Elbow to Ankle', '3. Push Knee Out', '4. Rock Back'],
+        steps: [
+          'Step into a long lunge with the back knee slid far behind your hip, outside hand planted, and inside elbow dropped toward your front ankle.',
+          'Place your inside palm against the front knee and gently press it outward to open the groin and hip.',
+          'Rock your hips back and straighten the front knee briefly for a hamstring stretch (~10 seconds total per side).'
+        ],
+        mistake: 'Common mistake: Keeping the back knee directly under your hip instead of sliding it far back.',
+        scale: 'Scaling: Keep your back knee resting on a mat or folded towel if the floor is hard, or stay on your hand instead of dropping to your elbow.'
       }
     };
 
@@ -1373,6 +1428,7 @@
       { id: 'cross_clean', ytId: 'uZw5zVU8X6w', name: 'Sandbag Cross Clean', cue: 'Clean across body to opposite shoulder (5 each direction = 10 total).', anim: 'press' },
       { id: 'low_back_lunge', ytId: 'jOUbzIkkLBQ', name: '15/15 Low Back Lunge', cue: 'Shallow lunge, arms locked overhead, 15s/side.', anim: 'lunge' },
       { id: 'foam_roll', ytId: 'CtoBwguLwV0', name: 'Foam Roll Complex', cue: '~30s per area: upper/low back, glutes, hams, calves, quads, hip flexors.', anim: 'foamRoll' },
+      { id: 'instep_stretch', ytId: 'v1IrCtcVwBk', name: 'Instep Stretch', cue: 'Long lunge, elbow to ankle, press knee out, rock back for hamstrings (~10s/side).', anim: 'instep' },
       { id: 'tib_raise', ytId: 'nQKgHwi8W9E', name: 'Wall Tibialis Raise', cue: 'Back against wall, heels out, pull toes high to build heel-edge shin endurance.', anim: 'calfShin', board: true },
       { id: 'soleus_calf', ytId: '55o-CHIn3kI', name: 'Bent-Knee Calf Raise', cue: 'Keep knees bent 20–30° to target the soleus for toe-edge carving endurance.', anim: 'calfShin', board: true },
       { id: 'lat_box_jump', ytId: 'kJqEVtWkYHo', name: 'Lateral Box Jump', cue: 'Jump sideways onto 12–15" box, alternating sides for edge-to-edge power.', anim: 'latJump', board: true },
@@ -1408,6 +1464,7 @@
       [/\bsandbag cross clean\b/gi, 'cross_clean'],
       [/\b(?:15\/15\s+)?low back lunge\b/gi, 'low_back_lunge'],
       [/\bFoam Roll Complex\b/gi, 'foam_roll'],
+      [/\binstep stretch\b/gi, 'instep_stretch'],
       [/\bwall tibialis raises?\b/gi, 'tib_raise'],
       [/\bbent-knee calf raises?\b/gi, 'soleus_calf'],
       [/\blateral box jumps?\b/gi, 'lat_box_jump'],
@@ -1696,6 +1753,7 @@
       bpm: 0,
       lastSampleMs: 0,
       sessionKey: null,
+      liveSessionKey: null,
       activeBlockIdx: 0,
       manualBlockOverride: false,
       sum: 0,
@@ -1766,6 +1824,7 @@
 
     function resetHrmSessionData(notify = true) {
       hrm.sum = 0; hrm.count = 0; hrm.peak = 0;
+      hrm.liveSessionKey = null;
       hrm.zonesSec = [0, 0, 0, 0, 0];
       hrm.blocksBySession = {};
       hrm.bestHrr = null;
@@ -1832,6 +1891,7 @@
       // Track per-block HR scoped to the active workout session
       const sess = getCurrentSessionObj();
       if (sess && !sess.isRest) {
+        if (!hrm.liveSessionKey) hrm.liveSessionKey = sess.key;
         syncActiveHrmBlock(sess);
         if (sess.items[hrm.activeBlockIdx]) {
           const bIdx = hrm.activeBlockIdx;
@@ -1944,9 +2004,10 @@
       if (!box) return;
       const sess = getCurrentSessionObj();
       const saved = sess ? state.logs[sess.key] : null;
-      const avg = hrm.count ? Math.round(hrm.sum / hrm.count) : (saved?.hrAvg || null);
-      const peak = hrm.peak || saved?.hrPeak || null;
-      const hrr = hrm.bestHrr !== null ? hrm.bestHrr : (saved?.hrHrr ?? null);
+      const useLive = Boolean(sess && hrm.count > 0 && hrm.liveSessionKey === sess.key);
+      const avg = useLive ? Math.round(hrm.sum / hrm.count) : (saved?.hrAvg || null);
+      const peak = useLive ? hrm.peak : (saved?.hrPeak || null);
+      const hrr = useLive && hrm.bestHrr !== null ? hrm.bestHrr : (saved?.hrHrr ?? null);
       const textEl = box.querySelector('span');
       if (avg || peak) {
         const parts = [`Avg ${avg ?? '--'}`, `Peak ${peak ?? '--'}`];
@@ -1954,6 +2015,59 @@
         textEl.innerHTML = `<strong style="color:#fca5a5;">♥ ${parts.join(' · ')} bpm</strong>`;
       } else {
         textEl.textContent = 'Heart Rate: Not recorded yet';
+      }
+    }
+
+    function renderSessionHrHistory(sess, log) {
+      const card = document.getElementById('session-hr-card');
+      if (!card) return;
+      const hasSavedHr = Boolean(log && (log.hrAvg || log.hrPeak || (log.blockHr && Object.keys(log.blockHr).length)));
+      if (!hasSavedHr) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      const metaParts = [sess.key];
+      if (log.date) metaParts.push(log.date);
+      if (log.time) metaParts.push(`${log.time} min`);
+      document.getElementById('session-hr-meta').textContent = metaParts.join(' · ');
+      document.getElementById('session-hr-badge').textContent = log.duration === '30m' ? '30m Saved' : 'Saved';
+      document.getElementById('hist-hr-avg').textContent = log.hrAvg || '--';
+      document.getElementById('hist-hr-peak').textContent = log.hrPeak || '--';
+      document.getElementById('hist-hr-hrr').textContent = (log.hrHrr !== null && log.hrHrr !== undefined) ? `-${log.hrHrr}` : '--';
+
+      // Render saved Z1-Z5 Time in Zones
+      const zonesEl = document.getElementById('hist-hr-zones');
+      const zones = Array.isArray(log.hrZones) && log.hrZones.length === 5 ? log.hrZones : null;
+      const totalZ = zones ? zones.reduce((a, b) => a + (Number(b) || 0), 0) : 0;
+      if (zones && totalZ > 0) {
+        const zLabels = ['Z1 <60%', 'Z2 60–70%', 'Z3 70–80%', 'Z4 80–90%', 'Z5 90%+'];
+        zonesEl.classList.remove('hidden');
+        zonesEl.innerHTML = zones.map((sec, i) => `
+          <div class="zone-row">
+            <span class="sub">${zLabels[i]}</span>
+            <div class="zone-track"><div class="zone-fill z${i + 1}-fill" style="width:${Math.round(((Number(sec) || 0) / totalZ) * 100)}%"></div></div>
+            <strong style="text-align:right; font-variant-numeric:tabular-nums;">${fmtZoneTime(Number(sec) || 0)}</strong>
+          </div>`).join('');
+      } else {
+        zonesEl.classList.add('hidden');
+        zonesEl.innerHTML = '';
+      }
+
+      // Render saved per-block HR breakdown
+      const blocksEl = document.getElementById('hist-hr-blocks');
+      const bkEntries = log.blockHr ? Object.values(log.blockHr).filter(b => b && (b.avg || b.peak)) : [];
+      if (bkEntries.length) {
+        blocksEl.classList.remove('hidden');
+        blocksEl.innerHTML = `<div class="sub" style="font-weight:700; text-transform:uppercase; font-size:10.5px; letter-spacing:0.04em; margin-bottom:2px;">Per-Block Heart Rate</div>` +
+          bkEntries.map(b => `
+            <div class="hr-hist-block-row">
+              <span style="color:var(--text); font-weight:600;">${b.name}</span>
+              <span style="color:#fca5a5; font-variant-numeric:tabular-nums; font-weight:700;">Avg ${b.avg ?? '--'} · Peak ${b.peak ?? '--'} bpm</span>
+            </div>`).join('');
+      } else {
+        blocksEl.classList.add('hidden');
+        blocksEl.innerHTML = '';
       }
     }
 
@@ -2332,7 +2446,7 @@
           seg(cx, shY, cx, hipY, SEC, 11);
           seg(cx - 8, hipY, cx - 10, hipY + 56, BODY, 8); seg(cx + 8, hipY, cx + 10, hipY + 56, BODY, 8);
           ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, shY - 15, 12, 0, Math.PI * 2); ctx.fill();
-        } else if (currentAnim === 'lunge') {
+        } else if (currentAnim === 'lunge' || currentAnim === 'instep') {
           const drop = k * 28, hipY = floorY - 74 + drop, shY = hipY - 50;
           seg(cx - 30, floorY, cx - 30, hipY + 24, PRI, 8); seg(cx - 30, hipY + 24, cx, hipY, PRI, 9);
           seg(cx + 32, floorY, cx + 18, floorY - 18 + drop * 0.4, PRI, 8); seg(cx + 18, floorY - 18 + drop * 0.4, cx, hipY, PRI, 9);
@@ -2402,7 +2516,7 @@
       controls.maxPolarAngle = Math.PI * 0.49;
 
       frameForAnimFn = (anim) => {
-        if (anim === 'boxJump' || anim === 'squat' || anim === 'hinge' || anim === 'lunge') {
+        if (anim === 'boxJump' || anim === 'squat' || anim === 'hinge' || anim === 'lunge' || anim === 'instep') {
           camera.position.set(2.5, 1.55, 2.35); controls.target.set(0, 0.9, -0.15);
         } else if (anim === 'plankRow' || anim === 'manMaker') {
           camera.position.set(2.4, 1.45, 2.45); controls.target.set(0, 0.72, -0.1);
@@ -2568,7 +2682,7 @@
           legL.knee.rotation.x = legR.knee.rotation.x = -k * 1.55;
           armL.sh.rotation.x = armR.sh.rotation.x = k * 1.25;
           legL.thigh.material = legR.thigh.material = glowPrimary; torsoMesh.material = glowSec;
-        } else if (currentAnim === 'lunge') {
+        } else if (currentAnim === 'lunge' || currentAnim === 'instep') {
           pelvis.position.y = 0.96 - k * 0.32;
           legL.hip.rotation.x = k * 1.05; legL.knee.rotation.x = -k * 1.25;
           legR.hip.rotation.x = -k * 0.75; legR.knee.rotation.x = -k * 1.15;
@@ -2998,6 +3112,7 @@
       document.getElementById('log-done').checked = Boolean(log.done);
       updateLogAccordionSummary(log);
       updateLogHrBox();
+      renderSessionHrHistory(sess, log);
     }
 
     document.getElementById('quick-fill-btn').onclick = () => {
@@ -3016,7 +3131,7 @@
       const w = Number(weekSelect.value), idx = Number(sessionSelect.value) || 0;
       const sess = buildWeekSessions(w)[idx];
       const existing = state.logs[sess.key] || {};
-      const hrSnap = getHrmSnapshotForLog(sess.key);
+      const hrSnap = (hrm.count > 0 && hrm.liveSessionKey === sess.key) ? getHrmSnapshotForLog(sess.key) : null;
       state.logs[sess.key] = {
         ...existing,
         ...(hrSnap || {}),
@@ -3033,7 +3148,7 @@
       saveState();
       // Reset elapsed stopwatch & live HRM accumulators after saving so next session starts fresh
       sessionStartMs = null; sessionClockSessionKey = null;
-      if (hrm.count > 0) resetHrmSessionData(false);
+      if (hrSnap) resetHrmSessionData(false);
       const elBadge = document.getElementById('elapsed-pill');
       if (elBadge) elBadge.classList.add('hidden');
       renderSessionSelect(true); updateStats();
@@ -3387,7 +3502,8 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `heat-cell ${cls}`;
-          btn.textContent = l?.done ? `${sess.key} ✓` : sess.isRest ? 'Rest' : sess.key;
+          const hasHr = Boolean(l?.hrAvg || l?.hrPeak);
+          btn.innerHTML = `${l?.done ? `${sess.key} ✓` : sess.isRest ? 'Rest' : sess.key}${hasHr ? '<span class="heat-hr-dot" title="Heart rate logged">♥</span>' : ''}`;
           btn.onclick = () => { haptic(10); jumpToSession(w, i); };
           row.appendChild(btn);
         });
