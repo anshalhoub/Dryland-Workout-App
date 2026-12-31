@@ -39,6 +39,7 @@
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-y: none; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -448,7 +449,7 @@
     }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet-panel {
-      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; overscroll-behavior-y: contain;
       background: #0d1422; border: 1px solid var(--border-strong);
       border-radius: 22px 22px 0 0;
       padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
@@ -1822,6 +1823,71 @@
       });
     }
 
+    const LIVE_HRM_KEY = 'dryland_live_hrm_v1';
+    let lastLiveSaveMs = 0;
+
+    function saveLiveTelemetry(force = false) {
+      const now = Date.now();
+      if (!force && now - lastLiveSaveMs < 5000) return;
+      lastLiveSaveMs = now;
+      try {
+        if (!hrm.count && !sessionStartMs) {
+          localStorage.removeItem(LIVE_HRM_KEY);
+          return;
+        }
+        const payload = {
+          savedAt: now,
+          liveSessionKey: hrm.liveSessionKey || sessionClockSessionKey || null,
+          activeBlockIdx: hrm.activeBlockIdx,
+          manualBlockOverride: hrm.manualBlockOverride,
+          sum: hrm.sum,
+          count: hrm.count,
+          peak: hrm.peak,
+          zonesSec: hrm.zonesSec,
+          blocksBySession: hrm.blocksBySession,
+          bestHrr: hrm.bestHrr,
+          sessionStartMs,
+          sessionClockSessionKey
+        };
+        localStorage.setItem(LIVE_HRM_KEY, JSON.stringify(payload));
+      } catch {}
+    }
+
+    function clearLiveTelemetry() {
+      try { localStorage.removeItem(LIVE_HRM_KEY); } catch {}
+    }
+
+    function restoreLiveTelemetry() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LIVE_HRM_KEY));
+        if (!raw) return false;
+        // Expire stale live drafts older than 12 hours
+        if (raw.savedAt && Date.now() - raw.savedAt > 12 * 3600 * 1000) {
+          clearLiveTelemetry();
+          return false;
+        }
+        let restoredHr = false;
+        if (Number(raw.count) > 0) {
+          hrm.liveSessionKey = raw.liveSessionKey || null;
+          hrm.activeBlockIdx = Number(raw.activeBlockIdx) || 0;
+          hrm.manualBlockOverride = Boolean(raw.manualBlockOverride);
+          hrm.sum = Number(raw.sum) || 0;
+          hrm.count = Number(raw.count) || 0;
+          hrm.peak = Number(raw.peak) || 0;
+          hrm.zonesSec = Array.isArray(raw.zonesSec) && raw.zonesSec.length === 5 ? raw.zonesSec.map(Number) : [0, 0, 0, 0, 0];
+          hrm.blocksBySession = raw.blocksBySession && typeof raw.blocksBySession === 'object' ? raw.blocksBySession : {};
+          hrm.bestHrr = raw.bestHrr !== undefined ? raw.bestHrr : null;
+          restoredHr = true;
+        }
+        if (raw.sessionStartMs && raw.sessionClockSessionKey) {
+          sessionStartMs = Number(raw.sessionStartMs);
+          sessionClockSessionKey = raw.sessionClockSessionKey;
+          if (!elapsedTicker) elapsedTicker = setInterval(updateElapsedBadge, 15000);
+        }
+        return restoredHr;
+      } catch { return false; }
+    }
+
     function resetHrmSessionData(notify = true) {
       hrm.sum = 0; hrm.count = 0; hrm.peak = 0;
       hrm.liveSessionKey = null;
@@ -1829,6 +1895,7 @@
       hrm.blocksBySession = {};
       hrm.bestHrr = null;
       stopHrrCountdown(false);
+      clearLiveTelemetry();
       renderHrmUI();
       renderWorkout();
       updateLogHrBox();
@@ -1860,6 +1927,7 @@
           hrmHrrBtn.textContent = 'Start 1-Min HRR';
           const drop = Math.max(0, hrm.hrrStartBpm - hrm.bpm);
           if (hrm.bestHrr === null || drop > hrm.bestHrr) hrm.bestHrr = drop;
+          saveLiveTelemetry(true);
           beep(880, 0.16); haptic([20, 40, 20]);
           renderHrmUI();
           updateLogHrBox();
@@ -1911,9 +1979,10 @@
         }
       }
 
-      // Heart beat pulse
+      // Heart beat pulse & periodic auto-save
       hrmHeartIcon.classList.add('pulse');
       setTimeout(() => hrmHeartIcon.classList.remove('pulse'), 140);
+      saveLiveTelemetry(false);
       renderHrmUI();
       updateLogHrBox();
     }
@@ -2163,6 +2232,7 @@
         sessionStartMs = Date.now();
       }
       updateElapsedBadge();
+      saveLiveTelemetry(true);
       if (!elapsedTicker) {
         elapsedTicker = setInterval(updateElapsedBadge, 15000);
       }
@@ -2247,8 +2317,11 @@
     sheetPanel.addEventListener('touchmove', (e) => {
       if (!draggingSheet) return;
       touchDeltaY = e.touches[0].clientY - touchStartY;
-      if (touchDeltaY > 0) sheetPanel.style.transform = `translateY(${touchDeltaY}px)`;
-    }, { passive: true });
+      if (touchDeltaY > 0) {
+        if (e.cancelable) e.preventDefault();
+        sheetPanel.style.transform = `translateY(${touchDeltaY}px)`;
+      }
+    }, { passive: false });
     sheetPanel.addEventListener('touchend', () => {
       if (!draggingSheet) return;
       draggingSheet = false;
@@ -2781,6 +2854,15 @@
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && timerInterval) acquireWakeLock();
+      if (document.visibilityState === 'hidden') saveLiveTelemetry(true);
+    });
+    window.addEventListener('pagehide', () => saveLiveTelemetry(true));
+    window.addEventListener('beforeunload', (e) => {
+      if (hrm.count > 0 || Boolean(timerInterval)) {
+        saveLiveTelemetry(true);
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
 
     // --- COLLAPSIBLE SESSION LOG ---
@@ -3149,6 +3231,7 @@
       // Reset elapsed stopwatch & live HRM accumulators after saving so next session starts fresh
       sessionStartMs = null; sessionClockSessionKey = null;
       if (hrSnap) resetHrmSessionData(false);
+      else clearLiveTelemetry();
       const elBadge = document.getElementById('elapsed-pill');
       if (elBadge) elBadge.classList.add('hidden');
       renderSessionSelect(true); updateStats();
@@ -3619,6 +3702,12 @@
         }
       }
     }
+    const restoredHr = restoreLiveTelemetry();
+    if (restoredHr && hrm.liveSessionKey) {
+      const sNum = Number(hrm.liveSessionKey.slice(1)) || 1;
+      startWeek = Math.floor((sNum - 1) / 5) + 1;
+      startIdx = (sNum - 1) % 5;
+    }
     weekSelect.value = startWeek;
     renderSessionSelect(false);
     sessionSelect.value = startIdx;
@@ -3627,6 +3716,9 @@
     updateStats();
     updateTimerDisplay();
     renderHrmUI();
+    if (restoredHr) {
+      showToast(`Restored live HR (${Math.round(hrm.sum / hrm.count)} avg / ${hrm.peak} pk)`, 'Reconnect', () => openHrmSheet());
+    }
   </script>
 </body>
 </html>
